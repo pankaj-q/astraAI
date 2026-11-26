@@ -19,6 +19,7 @@ const codingModel = new ChatGroq({
 export const getModel = (agent) => {
   switch (agent) {
     case "coding":
+    case "pdf":
       return codingModel;
     case "image":
     case "chat":

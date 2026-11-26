@@ -10,6 +10,7 @@ import {
   Presentation,
   ChevronsLeft,
   ChevronsRight,
+  ExternalLink,
 } from "lucide-react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
@@ -23,6 +24,7 @@ const artifactMeta = {
   image: { label: "Image", icon: ImageIcon },
   data: { label: "Data", icon: Table2 },
   presentation: { label: "Presentation", icon: Presentation },
+  pdf: { label: "PDF", icon: FileText },
 };
 
 const PREVIEW_FILE = /\.(html?|css|m?js|jsx)$/i;
@@ -166,7 +168,48 @@ function ArtifactArea({ artifact }) {
     }
   };
 
-  const handleDownload = () => {
+  const isFileLink = artifact.type === "pdf" || artifact.type === "image";
+
+  const downloadFileName = () => {
+    const fallback =
+      (artifact.title || (artifact.type === "pdf" ? "document" : "image"))
+        .replace(/[^a-z0-9-_]+/gi, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 48) || "artifact";
+
+    try {
+      const base = new URL(artifact.content, window.location.href).pathname
+        .split("/")
+        .pop();
+      if (base && /\.(pdf|png|jpe?g|webp|gif)$/i.test(base)) return base;
+    } catch {
+      // fall back to the generated name below
+    }
+
+    return artifact.type === "pdf" ? `${fallback}.pdf` : `${fallback}.jpg`;
+  };
+
+  const handleDownload = async () => {
+    if (isFileLink) {
+      try {
+        const response = await fetch(artifact.content);
+        if (!response.ok) throw new Error(`Download failed: ${response.status}`);
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = downloadFileName();
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        console.error("Artifact download failed:", error);
+        window.open(artifact.content, "_blank", "noopener,noreferrer");
+      }
+      return;
+    }
+
     const text =
       typeof artifact.content === "string"
         ? artifact.content
@@ -280,6 +323,41 @@ function ArtifactArea({ artifact }) {
       );
     }
 
+    if (artifact.type === "pdf") {
+      return (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex shrink-0 items-center gap-2 border-b border-[#24272C] px-3 py-2">
+            <span className="min-w-0 flex-1 truncate text-xs text-[#A7ABB1]">
+              {downloadFileName()}
+            </span>
+            <a
+              href={artifact.content}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open PDF in a new tab"
+              title="Open in new tab"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#252A32] text-[#A7ABB1] transition-colors hover:border-[#3A3D42] hover:text-white"
+            >
+              <ExternalLink size={14} strokeWidth={2} />
+            </a>
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="flex shrink-0 items-center gap-1.5 rounded-md bg-[#5B8CFF] px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#4A7BEE]"
+            >
+              <Download size={14} strokeWidth={2} />
+              Download PDF
+            </button>
+          </div>
+          <iframe
+            src={artifact.content}
+            title={artifact.title || "PDF document"}
+            className="min-h-0 w-full flex-1 border-0 bg-white"
+          />
+        </div>
+      );
+    }
+
     return activeView === "preview" ? renderPreviewView() : renderCodeView();
   };
 
@@ -336,18 +414,20 @@ function ArtifactArea({ artifact }) {
             </div>
 
             <div className="flex shrink-0 items-center gap-1">
-              <button
-                onClick={handleCopy}
-                aria-label="Copy artifact"
-                title={copied ? "Copied!" : "Copy"}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-[#A7ABB1] transition-colors hover:bg-[#191D24] hover:text-white"
-              >
-                {copied ? (
-                  <span className="text-[11px] font-medium text-[#22C55E]">Copied</span>
-                ) : (
-                  <Copy size={16} strokeWidth={2} />
-                )}
-              </button>
+              {artifact.type !== "pdf" && (
+                <button
+                  onClick={handleCopy}
+                  aria-label="Copy artifact"
+                  title={copied ? "Copied!" : "Copy"}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#A7ABB1] transition-colors hover:bg-[#191D24] hover:text-white"
+                >
+                  {copied ? (
+                    <span className="text-[11px] font-medium text-[#22C55E]">Copied</span>
+                  ) : (
+                    <Copy size={16} strokeWidth={2} />
+                  )}
+                </button>
+              )}
               <button
                 onClick={handleDownload}
                 aria-label="Download artifact"
@@ -367,8 +447,8 @@ function ArtifactArea({ artifact }) {
             </div>
           </div>
 
-          {/* Code / Preview switch (images render directly, no tabs) */}
-          {artifact.type !== "image" && (
+          {/* Code / Preview switch (images and PDFs render directly) */}
+          {artifact.type !== "image" && artifact.type !== "pdf" && (
             <div className="flex shrink-0 items-center gap-1 border-b border-[#24272C] bg-[#111316] px-2 py-1.5">
               <button
                 onClick={() => setView("code")}
