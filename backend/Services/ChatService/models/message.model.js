@@ -8,6 +8,15 @@ const fileSchema = new mongoose.Schema({
     _id: false
 })
 
+const slideSchema = new mongoose.Schema({
+    title: String,
+    bullets: [String],
+    paragraphs: [String],
+    notes: String,
+}, {
+    _id: false,
+})
+
 const artifactSchema = new mongoose.Schema(
   {
     id: Number,
@@ -16,6 +25,7 @@ const artifactSchema = new mongoose.Schema(
     language: String,
     content: String,
     files: [fileSchema],
+    slides: [slideSchema],
   },
   {
     _id: false,

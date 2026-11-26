@@ -25,6 +25,8 @@ const artifactMeta = {
   data: { label: "Data", icon: Table2 },
   presentation: { label: "Presentation", icon: Presentation },
   pdf: { label: "PDF", icon: FileText },
+  ppt: { label: "PowerPoint", icon: Presentation },
+  pptx: { label: "PowerPoint", icon: Presentation },
 };
 
 const PREVIEW_FILE = /\.(html?|css|m?js|jsx)$/i;
@@ -168,7 +170,11 @@ function ArtifactArea({ artifact }) {
     }
   };
 
-  const isFileLink = artifact.type === "pdf" || artifact.type === "image";
+  const isFileLink =
+    artifact.type === "pdf" ||
+    artifact.type === "ppt" ||
+    artifact.type === "pptx" ||
+    artifact.type === "image";
 
   const downloadFileName = () => {
     const fallback =
@@ -181,12 +187,14 @@ function ArtifactArea({ artifact }) {
       const base = new URL(artifact.content, window.location.href).pathname
         .split("/")
         .pop();
-      if (base && /\.(pdf|png|jpe?g|webp|gif)$/i.test(base)) return base;
+      if (base && /\.(pdf|pptx?|png|jpe?g|webp|gif)$/i.test(base)) return base;
     } catch {
       // fall back to the generated name below
     }
 
-    return artifact.type === "pdf" ? `${fallback}.pdf` : `${fallback}.jpg`;
+    if (artifact.type === "pdf") return `${fallback}.pdf`;
+    if (artifact.type === "ppt" || artifact.type === "pptx") return `${fallback}.pptx`;
+    return `${fallback}.jpg`;
   };
 
   const handleDownload = async () => {
@@ -358,6 +366,80 @@ function ArtifactArea({ artifact }) {
       );
     }
 
+    if (artifact.type === "ppt" || artifact.type === "pptx") {
+      const slides = Array.isArray(artifact.slides) ? artifact.slides : [];
+      return (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex shrink-0 items-center gap-2 border-b border-[#24272C] px-3 py-2">
+            <span className="min-w-0 flex-1 truncate text-xs text-[#A7ABB1]">
+              {downloadFileName()}
+            </span>
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="flex shrink-0 items-center gap-1.5 rounded-md bg-[#5B8CFF] px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#4A7BEE]"
+            >
+              <Download size={14} strokeWidth={2} />
+              Download PPTX
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+            <div className="mb-3 rounded-lg border border-[#252A32] bg-[#191D24] p-3">
+              <p className="text-sm font-semibold text-[#F3F4F6]">
+                {artifact.title || "Presentation"}
+              </p>
+              <p className="mt-1 text-xs text-[#A7ABB1]">
+                {slides.length} content slide{slides.length === 1 ? "" : "s"} · title slide included
+              </p>
+            </div>
+            <ol className="space-y-2">
+              {slides.map((slide, index) => (
+                <li
+                  key={index}
+                  className="rounded-lg border border-[#252A32] bg-[#111316] p-3"
+                >
+                  <div className="flex items-start gap-2">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#5B8CFF]/15 text-[10px] font-semibold text-[#5B8CFF]">
+                      {index + 2}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-[#F3F4F6]">
+                        {slide.title || `Slide ${index + 2}`}
+                      </p>
+                      {Array.isArray(slide.bullets) && slide.bullets.length > 0 && (
+                        <ul className="mt-1.5 space-y-1">
+                          {slide.bullets.map((bullet, bulletIndex) => (
+                            <li
+                              key={bulletIndex}
+                              className="flex items-start gap-1.5 text-xs text-[#A7ABB1]"
+                            >
+                              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#5B8CFF]" />
+                              <span>{bullet}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {Array.isArray(slide.paragraphs) &&
+                        slide.paragraphs.length > 0 && (
+                          <p className="mt-1.5 text-xs text-[#A7ABB1]">
+                            {slide.paragraphs.join(" ")}
+                          </p>
+                        )}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {slides.length === 0 && (
+              <p className="text-center text-xs text-[#A7ABB1]">
+                No slide details available. Use Download PPTX to open the file.
+              </p>
+            )}
+          </div>
+        </div>
+      );
+    }
+
     return activeView === "preview" ? renderPreviewView() : renderCodeView();
   };
 
@@ -414,7 +496,9 @@ function ArtifactArea({ artifact }) {
             </div>
 
             <div className="flex shrink-0 items-center gap-1">
-              {artifact.type !== "pdf" && (
+              {artifact.type !== "pdf" &&
+                artifact.type !== "ppt" &&
+                artifact.type !== "pptx" && (
                 <button
                   onClick={handleCopy}
                   aria-label="Copy artifact"
@@ -447,8 +531,11 @@ function ArtifactArea({ artifact }) {
             </div>
           </div>
 
-          {/* Code / Preview switch (images and PDFs render directly) */}
-          {artifact.type !== "image" && artifact.type !== "pdf" && (
+          {/* Code / Preview switch (images, PDFs and PPTs render directly) */}
+          {artifact.type !== "image" &&
+            artifact.type !== "pdf" &&
+            artifact.type !== "ppt" &&
+            artifact.type !== "pptx" && (
             <div className="flex shrink-0 items-center gap-1 border-b border-[#24272C] bg-[#111316] px-2 py-1.5">
               <button
                 onClick={() => setView("code")}
