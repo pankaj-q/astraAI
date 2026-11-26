@@ -367,33 +367,35 @@ function ArtifactArea({ artifact }) {
             </div>
           </div>
 
-          {/* Code / Preview switch */}
-          <div className="flex shrink-0 items-center gap-1 border-b border-[#24272C] bg-[#111316] px-2 py-1.5">
-            <button
-              onClick={() => setView("code")}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                activeView === "code"
-                  ? "bg-[#191D24] text-[#F3F4F6]"
-                  : "text-[#A7ABB1] hover:text-white"
-              }`}
-            >
-              <Code2 size={14} strokeWidth={2} />
-              Code
-            </button>
-            {canPreview && (
+          {/* Code / Preview switch (images render directly, no tabs) */}
+          {artifact.type !== "image" && (
+            <div className="flex shrink-0 items-center gap-1 border-b border-[#24272C] bg-[#111316] px-2 py-1.5">
               <button
-                onClick={() => setView("preview")}
+                onClick={() => setView("code")}
                 className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                  activeView === "preview"
+                  activeView === "code"
                     ? "bg-[#191D24] text-[#F3F4F6]"
                     : "text-[#A7ABB1] hover:text-white"
                 }`}
               >
-                <Eye size={14} strokeWidth={2} />
-                Preview
+                <Code2 size={14} strokeWidth={2} />
+                Code
               </button>
-            )}
-          </div>
+              {canPreview && (
+                <button
+                  onClick={() => setView("preview")}
+                  className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                    activeView === "preview"
+                      ? "bg-[#191D24] text-[#F3F4F6]"
+                      : "text-[#A7ABB1] hover:text-white"
+                  }`}
+                >
+                  <Eye size={14} strokeWidth={2} />
+                  Preview
+                </button>
+              )}
+            </div>
+          )}
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{renderBody()}</div>
 

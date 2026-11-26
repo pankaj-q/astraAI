@@ -66,13 +66,16 @@ function ChatArea({ onArtifact }) {
         const msgs = Array.isArray(data?.message)
           ? data.message
           : data?.messages || [];
-        // Restore the most recent artifact for this conversation.
+        // Restore the most recent non-image artifact for this conversation.
         const latestArtifact =
-          msgs.find((m) => m.artifacts?.length)?.artifacts?.[0] || null;
+          msgs
+            .flatMap((m) => m.artifacts || [])
+            .find((a) => a.type !== "image") || null;
         onArtifact?.(latestArtifact);
-        // Keep the chat readable: artifact-bearing replies only point at the panel.
+        // Keep the chat readable: code-bearing replies only point at the panel.
         const normalized = msgs.map((m) =>
-          m.role === "assistant" && m.artifacts?.length
+          m.role === "assistant" &&
+          m.artifacts?.some((a) => a.type === "code")
             ? { ...m, content: ARTIFACT_MESSAGE }
             : m,
         );
@@ -141,17 +144,26 @@ function ChatArea({ onArtifact }) {
         agent: backendAgent,
       });
 
-      const hasArtifact = (data.artifacts?.length || data.artifact);
+      // The artifact panel is for code / pdf / ppt style outputs, not images.
+      const artifacts = (data.artifacts || []).filter(
+        (a) => a?.type !== "image",
+      );
+      const singleArtifact =
+        data.artifact && data.artifact.type !== "image" ? data.artifact : null;
+      const artifact = artifacts[0] || singleArtifact || null;
+
       const aiMessage = {
         role: "assistant",
-        content: hasArtifact ? ARTIFACT_MESSAGE : data.response,
+        content:
+          artifact?.type === "code" ? ARTIFACT_MESSAGE : data.response,
+        images: data.images || [],
       };
 
-      if (data.artifacts?.length) {
-        dispatch(setArtifacts(data.artifacts));
-        onArtifact?.(data.artifacts[0]);
-      } else if (data.artifact) {
-        onArtifact?.(data.artifact);
+      if (artifacts.length) {
+        dispatch(setArtifacts(artifacts));
+        onArtifact?.(artifacts[0]);
+      } else if (singleArtifact) {
+        onArtifact?.(singleArtifact);
       } else if (backendAgent === "code" && data.response) {
         onArtifact?.({ type: "code", title: text, content: data.response });
       }

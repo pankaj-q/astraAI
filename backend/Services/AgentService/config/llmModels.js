@@ -20,6 +20,7 @@ export const getModel = (agent) => {
   switch (agent) {
     case "coding":
       return codingModel;
+    case "image":
     case "chat":
     case "search":
     default:
