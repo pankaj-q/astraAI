@@ -59,5 +59,7 @@ export const verifyPayment = async(req,res) => {
     payment.status = "paid"
     payment.paymentId = razorpay_payment_id
     await payment.save()
+
+    await axios.post(`${process.env.AUTH_SERVICE}/upadate-plan`,{userId:payment.userId})
 }
 
