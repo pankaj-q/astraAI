@@ -25,11 +25,11 @@ const PLANS = [
     id: "free",
     name: "Free",
     price: 0,
-    credits: 100,
+    credits: 1600,
     icon: Sparkles,
     tagline: "Get started",
     features: [
-      "100 tokens every 30 days",
+      "1600 tokens every 30 days",
       "Access to chat & search agents",
       "Standard response speed",
       "Community support",
@@ -39,11 +39,11 @@ const PLANS = [
     id: "starter",
     name: "Starter",
     price: 199,
-    credits: 500,
+    credits: 5000,
     icon: Zap,
     tagline: "For everyday use",
     features: [
-      "500 tokens every 30 days",
+      "5000 tokens every 30 days",
       "All agents including coding & PDF",
       "Faster response speed",
       "Priority email support",
@@ -54,11 +54,11 @@ const PLANS = [
     id: "pro",
     name: "Pro",
     price: 499,
-    credits: 1000,
+    credits: 10000,
     icon: Crown,
     tagline: "For power users",
     features: [
-      "1000 tokens every 30 days",
+      "10000 tokens every 30 days",
       "Highest rate limits",
       "Image generation included",
       "Priority support",
@@ -97,7 +97,7 @@ function BillingDrawer({ open, onClose }) {
   const currentPlan = normalizePlan(userData?.plan);
   const currentIndex = Math.max(0, PLAN_ORDER.indexOf(currentPlan));
 
-  const totalCredits = Number(userData?.totalCredits ?? userData?.credits ?? 100);
+  const totalCredits = Number(userData?.totalCredits ?? userData?.credits ?? 1600);
   const credits = Number(userData?.credits ?? totalCredits);
   const used = Math.max(0, totalCredits - credits);
   const percent = totalCredits > 0 ? Math.min(100, (used / totalCredits) * 100) : 0;

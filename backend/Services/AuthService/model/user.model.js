@@ -13,11 +13,11 @@ const userSchema = new mongoose.Schema({
     },
     credits: {
         type: Number,
-        default: 100
+        default: 1600
     },
     totalCredits:{
         type: Number,
-        default: 100
+        default: 1600
     },
     planExpiresAt:Date
 },{timestamps: true})
