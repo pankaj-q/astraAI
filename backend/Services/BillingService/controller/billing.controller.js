@@ -1,5 +1,5 @@
-import { PLANS } from "../config/plan"
-import razorpay from "../config/razorpay"
+import { PLANS } from "../config/plan.js"
+import razorpay from "../config/razorpay.js"
 
 export const createOrder = async(req,res) => {
      try {
