@@ -5,9 +5,11 @@ import sendMessage from "../features/sendMessage.js";
 import { createConversation } from "../features/createConversation.js";
 import { updateConversation } from "../features/updateConversation.js";
 import getMessage from "../features/getMessage.js";
+import { deductCredit } from "../features/deductCredit.js";
 
 import { useDispatch, useSelector } from "react-redux";
 import { addMessage, setMessage, setArtifacts } from "../pages/redux/messageSlice.js";
+import { setUserData } from "../pages/redux/userSlice.js";
 import {
   setSelectedConversation,
   addConversation,
@@ -22,6 +24,7 @@ function ChatArea({ onArtifact }) {
   const { selectedConversation, conversations } = useSelector(
     (state) => state.conversations,
   );
+  const { userData } = useSelector((state) => state.user);
   const { messages = [] } = useSelector((state) => state.message);
 
   const dispatch = useDispatch();
@@ -168,6 +171,28 @@ function ChatArea({ onArtifact }) {
         onArtifact?.({ type: "code", title: text, content: data.response });
       }
       dispatch(addMessage(aiMessage));
+
+      // Deduct credits for this agent usage and refresh the user's balance.
+      const userId = userData?.userId || userData?._id;
+      if (userId) {
+        const creditAgent =
+          backendAgent === "code" ? "coding" : backendAgent;
+        try {
+          const result = await deductCredit({ userId, agent: creditAgent });
+          if (result?.credits != null) {
+            dispatch(
+              setUserData({
+                ...userData,
+                credits: result.credits,
+                totalCredits: result.totalCredits ?? userData.totalCredits,
+              }),
+            );
+          }
+        } catch (err) {
+          const msg = err?.response?.data?.message;
+          if (msg) setError(msg);
+        }
+      }
     } catch (err) {
       console.error("Message error:", err);
       setError(err.message || "Failed to send message. Try again.");

@@ -117,46 +117,70 @@ export const updateUserPayment = async (req, res) => {
   }
 };
 
-export const deductCredit = async(req, res) => {
+export const deductCredit = async (req, res) => {
   try {
-     const {userId, agent} = req.body
-     const COST = {
-        chat: 1,
-        coding: 5,
-        search: 2,
-        pdf: 3,
-        ppt: 3,
-        image:2,
-     };
-     const user = await User.findById(userId)
-     if(!user){
-        return res.status(400).json({message: "user not foumd"})
-     }
-     const requiredCredits = agent[COST]
-     if(user.credits < requiredCredits){
-        return res.status(404).json({
-            message: `credits are low please upgrade or wait until`
-        })
-     }
-     user.credits -= requiredCredits
-     await user.save()
+    const { userId, agent } = req.body;
 
-     const sessionId = redis.get(`user-session-${user?._id}`)
-     await redis.set(`session-${sessionId}`, JSON.stringify({
-         userId : user._id,
-         orderId: user.order,
-         name: user.name,
-         email: user.email,
-         avatar: user.avatar,
-         plan: user.plan,
-         credits: user.credits,
-         totalCredits: user.totalCredits,
-         planExpiresAt: user.planExpiresAt
-     }), "EX", 7*24*60*60)
-     return res.status(200).json({success: true})
+    const COST = {
+      chat: 1,
+      coding: 5,
+      search: 2,
+      pdf: 3,
+      ppt: 3,
+      image: 2,
+    };
+
+    const requiredCredits = COST[agent] ?? 1;
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    if ((user.credits || 0) < requiredCredits) {
+      return res.status(402).json({
+        success: false,
+        message: "Credits are low. Please upgrade or wait for renewal.",
+        credits: user.credits,
+        totalCredits: user.totalCredits,
+      });
+    }
+
+    user.credits -= requiredCredits;
+    await user.save();
+
+    // Update the redis session if we can identify it from the cookie
+    const cookieHeader = req.headers.cookie || "";
+    const sessionMatch = cookieHeader.match(/(?:^|;\s*)session=([^;]+)/);
+    const sessionId = sessionMatch ? sessionMatch[1] : null;
+    if (sessionId) {
+      await redis.set(
+        `session-${sessionId}`,
+        JSON.stringify({
+          userId: user._id,
+          name: user.name,
+          email: user.email,
+          avatar: user.avatar,
+          plan: user.plan,
+          credits: user.credits,
+          totalCredits: user.totalCredits,
+          planExpiresAt: user.planExpiresAt,
+        }),
+        "EX",
+        7 * 24 * 60 * 60,
+      );
+    }
+
+    return res.status(200).json({
+      success: true,
+      credits: user.credits,
+      totalCredits: user.totalCredits,
+    });
   } catch (error) {
+    console.error("deductCredit error:", error);
     return res.status(500).json({
-        message: `credits deduction is not wroking loading after some time`
-    })
+      success: false,
+      message: "Credit deduction failed, please try again later",
+    });
   }
-}
+};

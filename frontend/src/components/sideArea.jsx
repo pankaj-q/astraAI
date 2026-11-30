@@ -383,7 +383,12 @@ function SideArea() {
                   {userData?.name || userData?.username || "User"}
                 </p>
 
-                <p className="mt-0.5 text-[10px] text-[#686D75]">Free plan</p>
+                <p className="mt-0.5 text-[10px] text-[#686D75]">
+                  {userData?.plan ? userData.plan : "Free"} plan
+                  {userData?.credits != null
+                    ? ` · ${userData.credits}/${userData.totalCredits ?? userData.credits} credits`
+                    : ""}
+                </p>
               </div>
 
               {/* Coins */}
