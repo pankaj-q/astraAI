@@ -1,7 +1,7 @@
 import { PLANS } from "../config/plan"
 import razorpay from "../config/razorpay"
 
-export const createOrder = async((req,res) => {
+export const createOrder = async(req,res) => {
      try {
         const {plan} = req.body
         const userId = req.headers("x-user-id")
@@ -19,7 +19,7 @@ export const createOrder = async((req,res) => {
               reciept: `reciept-${date.now()}`
          })
 
-         payment.create({
+         await payment.create({
             userId,
             orderId:order.id,
             amount:selectedPlan.amount,
@@ -36,5 +36,28 @@ export const createOrder = async((req,res) => {
             message:`order not created please try again later ${error}`
         })
      }
-})
+}
+
+export const verifyPayment = async(req,res) => {
+    const {razorpay_order_id, razorpay_payment_id, razorpay_signature} = req.body
+    const generatedSignature =crypto
+                      .createHmac("sha256, process.env.RAZORPAY_KEY_SECRET")
+                      .update(`${razorpay_order_id} | ${razorpay_payment_id}`)
+                      .digest("hex")
+
+    if (generatedSignature !== razorpay_signature) {
+      return res.status(400).json({
+        message: "payment verification failed",
+      })
+    }
+    const payment = await payment.findOne({orderId: razorpay_order_id})
+    if(!payment){
+        return res.status(404).json({
+            message: "payment not found"
+        })
+    }
+    payment.status = "paid"
+    payment.paymentId = razorpay_payment_id
+    await payment.save()
+}
 
