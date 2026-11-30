@@ -13,7 +13,7 @@ export const PLANS = {
         credit: 500,
         validity: 30
     },
-    Pro:{
+    pro:{
         id: "pro",
         name: "pro",
         amount: 499,

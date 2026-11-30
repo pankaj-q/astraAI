@@ -11,15 +11,15 @@ export const login = (async(req, res) => {
         let user = await User.findOne({
           firebaseUid: decoded.uid,
         });
-        if(!user){
-           const user = await User.create({
-              firebaseUid: decoded.uid,
-              email: decoded.email,
-              name: decoded.name,
-              avatar: decoded.picture,
-            });
+        if (!user) {
+          user = await User.create({
+            firebaseUid: decoded.uid,
+            email: decoded.email,
+            name: decoded.name,
+            avatar: decoded.picture,
+          });
         }
-        const sessionId = crypto.randomUUID()
+        const sessionId = crypto.randomUUID();
         await redis.set(
           `session-${sessionId}`,
           JSON.stringify({
@@ -27,8 +27,13 @@ export const login = (async(req, res) => {
             name: user.name,
             email: user.email,
             avatar: user.avatar,
+            plan: user.plan || "free",
+            credits: user.credits ?? 100,
+            totalCredits: user.totalCredits ?? user.credits ?? 100,
+            planExpiresAt: user.planExpiresAt,
           }),
-          "EX", 6*24*60*60
+          "EX",
+          6 * 24 * 60 * 60,
         );
 
 
@@ -50,7 +55,7 @@ export const login = (async(req, res) => {
 export const userLogout = async(req, res) => {
     try {
         const sessionId = req.cookies?.session;
-        await redis.del(`sessin-${sessionId}`);
+        await redis.del(`session-${sessionId}`);
         res.clearCookie("session");
         res.status(200).json({
             message: "User logout succefully"
@@ -60,41 +65,54 @@ export const userLogout = async(req, res) => {
     }
 }
 
-export const updateUserPayment = async(req,res) => {
-    try {
-        const {plan,credits,userId} = req.body
-        const user = await user.findOne(userId)
-        if(!user){
-            return res.status(400).json({
-                message: `user does not exist with any plan ${error}`
-            })
-        }
-        user.plan = plan
-        user.credits += credits
-        user.totalCredits += credits
-        user.planExpiresAt = new Date(Date.now()+ 30*24*60*60*1000)
-        await user.save()
-
-        const sessionId = req.cookies?.session
-        await redis.set(`session-${sessionId}`,JSON.stringify({
-            userId: user._id,
-            name: user.name,
-            email: user.email,
-            avatar: user.avatar,
-            plan:user.plan,
-            credits: user.credits,
-            totalCredits: user.credits,
-            planExpiresAt: user.planExpiresAt
-
-        }), "EX", 7*24*60*60)
-
-        return res.status(201).json({
-            success: true,
-            message:"user plan updated"
-        })
-    } catch (error) {
-        return res.status(500).json({
-            message: `error update the user payment ${error}`
-        })
+export const updateUserPayment = async (req, res) => {
+  try {
+    const { plan, credits, userId } = req.body;
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
     }
-}
+
+    user.plan = plan;
+    user.credits = (user.credits || 0) + (credits || 0);
+    user.totalCredits = (user.totalCredits || 0) + (credits || 0);
+    user.planExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    await user.save();
+
+    const cookieHeader = req.headers.cookie || "";
+    const sessionMatch = cookieHeader.match(/(?:^|;\s*)session=([^;]+)/);
+    const sessionId = sessionMatch ? sessionMatch[1] : null;
+
+    if (sessionId) {
+      await redis.set(
+        `session-${sessionId}`,
+        JSON.stringify({
+          userId: user._id,
+          name: user.name,
+          email: user.email,
+          avatar: user.avatar,
+          plan: user.plan,
+          credits: user.credits,
+          totalCredits: user.totalCredits,
+          planExpiresAt: user.planExpiresAt,
+        }),
+        "EX",
+        7 * 24 * 60 * 60,
+      );
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "User plan updated",
+    });
+  } catch (error) {
+    console.error("updateUserPayment error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error updating user payment",
+    });
+  }
+};

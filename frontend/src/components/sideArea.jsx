@@ -20,6 +20,7 @@ import {
   setSelectedConversation,
   removeConversation,
 } from "../pages/redux/conversationSlice.js";
+import BillingDrawer from "./BillingDrawer.jsx";
 
 
 function SideArea() {
@@ -28,6 +29,7 @@ function SideArea() {
   const [collapsed, setCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [showBilling , setShowBilling] = useState(false)
    const { conversations, selectedConversation } = useSelector(
      (state) => state.conversations,
    );
@@ -298,7 +300,7 @@ function SideArea() {
       ====================================================== */}
       {!collapsed && (
         <div className="px-3 pb-3">
-          <button className="group flex w-full items-center gap-3 rounded-xl border border-[#292C31] bg-[#101215] p-3.5 text-left transition-all duration-200 hover:border-[#3A3D42] hover:bg-[#17191C]">
+          <button className="group flex w-full items-center gap-3 rounded-xl border border-[#292C31] bg-[#101215] p-3.5 text-left transition-all duration-200 hover:border-[#3A3D42] hover:bg-[#17191C]" onClick={() => setShowBilling(true)}>
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#34373C] bg-[#181A1D]">
               <Sparkles
                 size={16}
@@ -330,7 +332,7 @@ function SideArea() {
       ====================================================== */}
       {/* Account Section */}
       <div className={`border-t border-[#22252A] ${collapsed ? "p-2" : "p-3"}`}>
-        <button
+        <div
           className={`group flex w-full items-center rounded-xl transition-all duration-200 hover:bg-[#15171A] ${
             collapsed ? "justify-center p-2" : "gap-3 px-2.5 py-2.5"
           }`}
@@ -385,7 +387,18 @@ function SideArea() {
               </div>
 
               {/* Coins */}
-              <Coins size={10} className="cursor-pointer text-[#666B73] transition-all duration-200 group-hover:text-white" />
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowBilling(true);
+                }}
+                title="Billing & plans"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#666B73] transition-all duration-200 hover:bg-[#1A1C20] hover:text-white"
+              >
+                <Coins size={15} />
+              </button>
 
               {/* Logout */}
               <LogOut
@@ -409,8 +422,12 @@ function SideArea() {
               />
             </>
           )}
-        </button>
+        </div>
       </div>
+      <BillingDrawer
+      open = {showBilling}
+      onClose = {() => {setShowBilling(false)}}
+      />
     </aside>
   );
 }
