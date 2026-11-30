@@ -116,3 +116,47 @@ export const updateUserPayment = async (req, res) => {
     });
   }
 };
+
+export const deductCredit = async(req, res) => {
+  try {
+     const {userId, agent} = req.body
+     const COST = {
+        chat: 1,
+        coding: 5,
+        search: 2,
+        pdf: 3,
+        ppt: 3,
+        image:2,
+     };
+     const user = await User.findById(userId)
+     if(!user){
+        return res.status(400).json({message: "user not foumd"})
+     }
+     const requiredCredits = agent[COST]
+     if(user.credits < requiredCredits){
+        return res.status(404).json({
+            message: `credits are low please upgrade or wait until`
+        })
+     }
+     user.credits -= requiredCredits
+     await user.save()
+
+     const sessionId = redis.get(`user-session-${user?._id}`)
+     await redis.set(`session-${sessionId}`, JSON.stringify({
+         userId : user._id,
+         orderId: user.order,
+         name: user.name,
+         email: user.email,
+         avatar: user.avatar,
+         plan: user.plan,
+         credits: user.credits,
+         totalCredits: user.totalCredits,
+         planExpiresAt: user.planExpiresAt
+     }), "EX", 7*24*60*60)
+     return res.status(200).json({success: true})
+  } catch (error) {
+    return res.status(500).json({
+        message: `credits deduction is not wroking loading after some time`
+    })
+  }
+}
