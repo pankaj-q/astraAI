@@ -220,7 +220,7 @@ function ChatArea({ onArtifact }) {
         <MessageList loading={loading} />
       </div>
 
-      <div className="shrink-0 border-t border-[#24272C] bg-[#15171A]">
+      <div className="shrink-0 bg-[#15171A]">
         <InputMessage onSend={handleSendMessage} loading={loading} />
       </div>
     </main>

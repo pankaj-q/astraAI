@@ -93,6 +93,16 @@ function BillingDrawer({ open, onClose }) {
   const [processingPlan, setProcessingPlan] = useState(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" && window.innerWidth < 768,
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [open]);
 
   const currentPlan = normalizePlan(userData?.plan);
   const currentIndex = Math.max(0, PLAN_ORDER.indexOf(currentPlan));
@@ -207,11 +217,11 @@ function BillingDrawer({ open, onClose }) {
           {/* Panel */}
           <motion.aside
             key="billing-panel"
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
+            initial={isMobile ? { x: "100%" } : { opacity: 0, scale: 0.96, y: 8 }}
+            animate={isMobile ? { x: 0 } : { opacity: 1, scale: 1, y: 0 }}
+            exit={isMobile ? { x: "100%" } : { opacity: 0, scale: 0.96, y: 8 }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="fixed right-0 top-0 z-50 flex h-screen w-[420px] max-w-[90vw] flex-col border-l border-[#25282D] bg-[#0A0B0E] text-[#F5F5F5] shadow-2xl"
+            className="fixed right-0 top-0 z-50 flex h-screen w-[420px] max-w-[90vw] flex-col border-l border-[#25282D] bg-[#0A0B0E] text-[#F5F5F5] shadow-2xl md:left-1/2 md:top-1/2 md:h-auto md:max-h-[90vh] md:w-[460px] md:max-w-[92vw] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border"
           >
             {/* Header */}
             <div className="flex shrink-0 items-center justify-between border-b border-[#22252A] px-5 py-4">
