@@ -86,12 +86,12 @@ function InputMessage({ onSend, loading = false }) {
   
 
   return (
-    <div className="w-full bg-[#15171A] px-4 pb-5 pt-3 sm:px-6">
+    <div className="w-full bg-gray-100 dark:bg-[#15171A] px-4 pb-5 pt-3 sm:px-6">
       <form onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl">
-        <div className="rounded-2xl border border-[#363A40] bg-[#111316]">
+        <div className="rounded-2xl border border-gray-300 dark:border-[#363A40] bg-white dark:bg-[#111316]">
           {selectedFile && (
             <div className="flex items-center gap-2 px-4 pt-3 pb-1">
-              <span className="inline-flex items-center gap-2 rounded-lg border border-[#30343A] bg-[#1A1C20] px-2.5 py-1 text-xs text-[#A7ABB1]">
+              <span className="inline-flex items-center gap-2 rounded-lg border border-gray-300 dark:border-[#30343A] bg-gray-100 dark:bg-[#1A1C20] px-2.5 py-1 text-xs text-gray-600 dark:text-[#A7ABB1]">
                 {previewUrl ? (
                   <img
                     src={previewUrl}
@@ -102,7 +102,7 @@ function InputMessage({ onSend, loading = false }) {
                   <Paperclip size={12} />
                 )}
                 <span className="max-w-[140px] truncate">{selectedFile.name}</span>
-                <span className="shrink-0 text-[#686D75]">
+                <span className="shrink-0 text-gray-400 dark:text-[#686D75]">
                   {selectedFile.size < 1024
                     ? `${selectedFile.size} B`
                     : selectedFile.size < 1024 * 1024
@@ -117,7 +117,7 @@ function InputMessage({ onSend, loading = false }) {
                     if (previewUrl) URL.revokeObjectURL(previewUrl);
                     setPreviewUrl(null);
                   }}
-                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-[#686D75] hover:bg-[#25282E] hover:text-white"
+                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-gray-400 dark:text-[#686D75] hover:bg-gray-200 dark:bg-[#25282E] hover:text-white"
                 >
                   ×
                 </button>
@@ -141,7 +141,7 @@ function InputMessage({ onSend, loading = false }) {
             placeholder="ask whatever you want...."
             rows={1}
             disabled={loading}
-            className="max-h-40 min-h-14 w-full resize-none bg-transparent px-4 py-4 text-sm leading-6 text-[#E8E9EB] outline-none placeholder:text-[#686D75] disabled:opacity-60"
+            className="max-h-40 min-h-14 w-full resize-none bg-transparent px-4 py-4 text-sm leading-6 text-gray-900 dark:text-[#E8E9EB] outline-none placeholder:text-gray-400 dark:text-[#686D75] disabled:opacity-60"
           />
           <div className="flex items-center justify-between px-3 pb-3">
             <div className="flex items-center gap-2">
@@ -167,7 +167,7 @@ function InputMessage({ onSend, loading = false }) {
                 type="button"
                 aria-label="Attach file"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#858A93] hover:bg-[#25282E] hover:text-[#E8E9EB]"
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#858A93] hover:bg-gray-200 dark:bg-[#25282E] hover:text-gray-900 dark:text-[#E8E9EB]"
               >
                 <Paperclip size={18} strokeWidth={1.8} />
               </button>
@@ -176,7 +176,7 @@ function InputMessage({ onSend, loading = false }) {
                 <button
                   type="button"
                   onClick={() => setAgentMenuOpen((v) => !v)}
-                  className="flex h-9 items-center gap-1.5 rounded-xl border border-[#30343A] px-2.5 text-xs text-[#858A93] hover:bg-[#25282E] hover:text-[#E8E9EB]"
+                  className="flex h-9 items-center gap-1.5 rounded-xl border border-gray-300 dark:border-[#30343A] px-2.5 text-xs text-[#858A93] hover:bg-gray-200 dark:bg-[#25282E] hover:text-gray-900 dark:text-[#E8E9EB]"
                 >
                   {(() => {
                     const agent = agents.find((a) => a.id === selectedAgent) || agents[0];
@@ -192,7 +192,7 @@ function InputMessage({ onSend, loading = false }) {
                 </button>
 
                 {agentMenuOpen && (
-                  <div className="absolute bottom-11 left-0 z-10 min-w-[130px] rounded-xl border border-[#30343A] bg-[#111316] py-1 shadow-lg">
+                  <div className="absolute bottom-11 left-0 z-10 min-w-[130px] rounded-xl border border-gray-300 dark:border-[#30343A] bg-white dark:bg-[#111316] py-1 shadow-lg">
                     {agents.map((agent) => {
                       const Icon = agent.icon;
                       return (
@@ -203,7 +203,7 @@ function InputMessage({ onSend, loading = false }) {
                             setSelectedAgent(agent.id);
                             setAgentMenuOpen(false);
                           }}
-                          className={`flex w-full items-center gap-2 px-3 py-2 text-xs transition-colors hover:bg-[#25282E] ${
+                          className={`flex w-full items-center gap-2 px-3 py-2 text-xs transition-colors hover:bg-gray-200 dark:bg-[#25282E] ${
                             selectedAgent === agent.id
                               ? "text-[#A78BFA]"
                               : "text-[#858A93]"
@@ -225,7 +225,7 @@ function InputMessage({ onSend, loading = false }) {
                 aria-label={soundOn ? "Mute typing sound" : "Unmute typing sound"}
                 title={soundOn ? "Mute typing sound" : "Unmute typing sound"}
                 onClick={toggleSound}
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#858A93] hover:bg-[#25282E] hover:text-[#E8E9EB]"
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#858A93] hover:bg-gray-200 dark:bg-[#25282E] hover:text-gray-900 dark:text-[#E8E9EB]"
               >
                 {soundOn ? <Volume2 size={19} strokeWidth={1.8} /> : <VolumeX size={19} strokeWidth={1.8} />}
               </button>
@@ -233,7 +233,7 @@ function InputMessage({ onSend, loading = false }) {
               <button
                 type="button"
                 aria-label="Record Voice"
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#858A93] hover:bg-[#25282E] hover:text-[#E8E9EB]"
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#858A93] hover:bg-gray-200 dark:bg-[#25282E] hover:text-gray-900 dark:text-[#E8E9EB]"
               >
                 <Mic size={19} strokeWidth={1.8} />
               </button>
@@ -250,7 +250,7 @@ function InputMessage({ onSend, loading = false }) {
           </div>
         </div>
 
-        <p className="mt-3 text-center text-[11px] text-[#686D75]">
+        <p className="mt-3 text-center text-[11px] text-gray-400 dark:text-[#686D75]">
           AstraAI can make mistakes. Verify important information.
         </p>
       </form>

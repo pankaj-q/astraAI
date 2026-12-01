@@ -11,8 +11,8 @@ function messageBubble({ message }) {
       <div
         className={`max-w-full px-4 py-3 text-sm ${
           isUser
-            ? "w-fit max-w-[85%] rounded-2xl bg-[#292D35] text-[#F3F4F6]"
-            : "w-full rounded-none bg-[#15171A] text-[#D1D5DB]"
+            ? "w-fit max-w-[85%] rounded-2xl bg-gray-200 dark:bg-[#292D35] text-gray-900 dark:text-[#F3F4F6]"
+            : "w-full rounded-none bg-gray-100 dark:bg-[#15171A] text-gray-700 dark:text-[#D1D5DB]"
         }`}
       >
         <MarkdownRenderer content={content} />

@@ -208,7 +208,7 @@ function ChatArea({ onArtifact }) {
   };
 
   return (
-    <main className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden bg-[#15171A] text-[#E8E9EB]">
+    <main className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden bg-gray-100 dark:bg-[#15171A] text-gray-900 dark:text-[#E8E9EB]">
       <Navbar />
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto relative">
@@ -220,7 +220,7 @@ function ChatArea({ onArtifact }) {
         <MessageList loading={loading} />
       </div>
 
-      <div className="shrink-0 bg-[#15171A]">
+      <div className="shrink-0 bg-gray-100 dark:bg-[#15171A]">
         <InputMessage onSend={handleSendMessage} loading={loading} />
       </div>
     </main>

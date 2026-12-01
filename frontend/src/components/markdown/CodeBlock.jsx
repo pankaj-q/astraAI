@@ -18,13 +18,13 @@ function CodeBlock({ language, code }) {
   };
 
   return (
-    <div className="my-3 overflow-hidden rounded-lg border border-[#252A32] bg-[#0D1117]">
+    <div className="my-3 overflow-hidden rounded-lg border border-[#252A32] bg-gray-50 dark:bg-[#0D1117]">
       <div className="flex items-center justify-between border-b border-[#252A32] px-3 py-2">
-        <span className="text-xs font-medium text-[#A7ABB1]">{language && language !== "text" ? language : ""}</span>
+        <span className="text-xs font-medium text-gray-600 dark:text-[#A7ABB1]">{language && language !== "text" ? language : ""}</span>
         <button
           type="button"
           onClick={handleCopy}
-          className="flex items-center gap-1 text-xs text-[#A7ABB1] hover:text-[#F3F4F6]"
+          className="flex items-center gap-1 text-xs text-gray-600 dark:text-[#A7ABB1] hover:text-gray-900 dark:text-[#F3F4F6]"
         >
           {copied ? <Check size={13} /> : <Copy size={13} />}
           <span>{copied ? "Copied" : "Copy"}</span>

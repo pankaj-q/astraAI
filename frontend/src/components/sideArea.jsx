@@ -111,7 +111,7 @@ function SideArea({ onOpenBilling }) {
       <button
         onClick={() => setMobileOpen(true)}
         aria-label="Open sidebar"
-        className="fixed left-3 top-3 z-40 flex h-9 w-9 items-center justify-center rounded-lg border border-[#25282D] bg-[#111316] text-[#8B8F96] transition-colors hover:text-white md:hidden"
+        className="fixed left-3 top-3 z-40 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#111316] text-gray-500 dark:text-[#8B8F96] transition-colors hover:text-white md:hidden"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <line x1="3" y1="6" x2="21" y2="6" />
@@ -139,7 +139,7 @@ function SideArea({ onOpenBilling }) {
           if (t && drawerTouchStartX.current - t.clientX > 60) setMobileOpen(false);
           drawerTouchStartX.current = null;
         }}
-        className={`group/sidebar flex h-screen shrink-0 flex-col overflow-hidden border-r border-[#24272C] bg-[#090A0C] text-[#F5F5F5] transition-all duration-300 ease-in-out fixed md:relative z-40 md:translate-x-0 ${
+        className={`group/sidebar flex h-screen shrink-0 flex-col overflow-hidden border-r border-gray-200 dark:border-[#24272C] bg-white dark:bg-[#090A0C] text-gray-900 dark:text-[#F5F5F5] transition-all duration-300 ease-in-out fixed md:relative z-40 md:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } ${collapsed ? "w-[72px]" : "w-[280px]"}`}
       >
@@ -148,7 +148,7 @@ function SideArea({ onOpenBilling }) {
       ====================================================== */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="absolute right-3 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-[#25282D] bg-[#111316] text-[#8B8F96] transition-all duration-200 hover:border-[#3A3D42] hover:bg-[#191B1F] hover:text-white"
+        className="absolute right-3 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#111316] text-gray-500 dark:text-[#8B8F96] transition-all duration-200 hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#191B1F] hover:text-white"
         title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       >
         <ChevronsLeft
@@ -169,7 +169,7 @@ function SideArea({ onOpenBilling }) {
       >
         <div className="flex items-center gap-3">
           {/* Astra Mark */}
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#30343A] bg-[#111316]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gray-300 dark:border-[#30343A] bg-white dark:bg-[#111316]">
             <span className="text-[19px] font-medium text-white">✦</span>
           </div>
 
@@ -178,7 +178,7 @@ function SideArea({ onOpenBilling }) {
               <h1 className="text-[18px] font-semibold tracking-[-0.02em]">
                 Astra
               </h1>
-              <p className="mt-0.5 text-[10px] tracking-[0.14em] text-[#666B73]">
+              <p className="mt-0.5 text-[10px] tracking-[0.14em] text-gray-400 dark:text-[#666B73]">
                 INTELLIGENT WORKSPACE
               </p>
             </div>
@@ -192,7 +192,7 @@ function SideArea({ onOpenBilling }) {
       <div className={`${collapsed ? "px-2" : "px-3"}`}>
         {/* New Chat */}
         <button
-          className={`flex h-11 w-full items-center rounded-xl border border-[#30343A] bg-[#F4F4F4] text-[#090A0C] transition-all duration-200 hover:bg-[#E2E2E2] cursor-pointer ${
+          className={`flex h-11 w-full items-center rounded-xl border border-gray-300 dark:border-[#30343A] bg-[#F4F4F4] text-[#090A0C] transition-all duration-200 hover:bg-[#E2E2E2] cursor-pointer ${
             collapsed ? "justify-center px-0" : "gap-3 px-3.5"
           }`}
           title="New chat"
@@ -212,7 +212,7 @@ function SideArea({ onOpenBilling }) {
         {/* Search */}
         {!searchOpen && (
         <button
-          className={`mt-2.5 flex h-10 w-full items-center rounded-xl border border-transparent text-[#858990] transition-all duration-200 hover:border-[#25282D] hover:bg-[#131518] hover:text-white ${
+          className={`mt-2.5 flex h-10 w-full items-center rounded-xl border border-transparent text-gray-500 dark:text-[#858990] transition-all duration-200 hover:border-gray-200 dark:border-[#25282D] hover:bg-gray-100 dark:bg-[#131518] hover:text-white ${
             collapsed ? "justify-center px-0" : "gap-3 px-3"
           }`}
           title="Search chats"
@@ -224,7 +224,7 @@ function SideArea({ onOpenBilling }) {
             <>
               <span className="text-[13px]">Search chats</span>
 
-              <span className="ml-auto rounded-md border border-[#292C31] bg-[#15171A] px-1.5 py-0.5 text-[10px] text-[#676C73]">
+              <span className="ml-auto rounded-md border border-gray-200 dark:border-[#292C31] bg-gray-100 dark:bg-[#15171A] px-1.5 py-0.5 text-[10px] text-gray-400 dark:text-[#676C73]">
                 ⌘ K
               </span>
             </>
@@ -241,7 +241,7 @@ function SideArea({ onOpenBilling }) {
               if (!searchQuery.trim()) setSearchOpen(false);
             }}
             placeholder="Search chats..."
-            className="mt-2.5 w-full rounded-xl border border-[#30343A] bg-[#111316] px-3 py-2 text-[13px] text-[#E8E9EB] outline-none placeholder:text-[#686D75]"
+            className="mt-2.5 w-full rounded-xl border border-gray-300 dark:border-[#30343A] bg-white dark:bg-[#111316] px-3 py-2 text-[13px] text-gray-900 dark:text-[#E8E9EB] outline-none placeholder:text-gray-400 dark:text-[#686D75]"
             autoFocus
           />
         )}
@@ -256,12 +256,12 @@ function SideArea({ onOpenBilling }) {
         {/* RECENT HEADER */}
         {!collapsed && (
           <div className="mb-2 flex items-center justify-between px-2">
-            <span className="text-[10px] font-semibold tracking-[0.16em] text-[#656A72]">
+            <span className="text-[10px] font-semibold tracking-[0.16em] text-gray-400 dark:text-[#656A72]">
               RECENT
             </span>
 
             <button
-              className="flex h-6 w-6 items-center justify-center rounded-md text-[#666B73] transition hover:bg-[#17191C] hover:text-white"
+              className="flex h-6 w-6 items-center justify-center rounded-md text-gray-400 dark:text-[#666B73] transition hover:bg-gray-100 dark:bg-[#17191C] hover:text-white"
               title="New conversation"
               onClick={handleConversatoin}
             >
@@ -294,8 +294,8 @@ function SideArea({ onOpenBilling }) {
                   tabIndex={0}
                   className={`group relative flex w-[96%] mx-auto cursor-pointer items-center rounded-xl border transition-all duration-200 ${
                     isSelected
-                      ? "border-[#3A3D42] bg-[#25282D] text-white"
-                      : "border-transparent hover:border-[#292C31] hover:bg-[#15171A]"
+                      ? "border-gray-300 dark:border-[#3A3D42] bg-gray-200 dark:bg-[#25282D] text-white"
+                      : "border-transparent hover:border-gray-200 dark:border-[#292C31] hover:bg-gray-100 dark:bg-[#15171A]"
                   } ${
                     collapsed
                       ? "h-11 justify-center px-0"
@@ -314,7 +314,7 @@ function SideArea({ onOpenBilling }) {
                     className={`shrink-0 transition-colors ${
                       isSelected
                         ? "text-white"
-                        : "text-[#676C73] group-hover:text-white"
+                        : "text-gray-400 dark:text-[#676C73] group-hover:text-white"
                     }`}
                   />
 
@@ -326,7 +326,7 @@ function SideArea({ onOpenBilling }) {
                           className={`break-words text-[13px] transition-colors ${
                             isSelected
                               ? "font-medium text-white"
-                              : "text-[#A7ABB1] group-hover:text-white"
+                              : "text-gray-600 dark:text-[#A7ABB1] group-hover:text-white"
                           }`}
                         >
                           {title}
@@ -337,7 +337,7 @@ function SideArea({ onOpenBilling }) {
                       <button
                         onClick={(e) => handleDeleteConversation(e, conversation)}
                         title="Delete conversation"
-                        className="shrink-0 text-[#62676E] opacity-0 transition group-hover:opacity-100 hover:text-red-400"
+                        className="shrink-0 text-gray-400 dark:text-[#62676E] opacity-0 transition group-hover:opacity-100 hover:text-red-400"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -351,10 +351,10 @@ function SideArea({ onOpenBilling }) {
             <div className="px-2 py-6 text-center">
               <MessageCircle
                 size={18}
-                className="mx-auto mb-2 text-[#555A61]"
+                className="mx-auto mb-2 text-gray-400 dark:text-[#555A61]"
               />
 
-              <p className="text-[12px] text-[#686D75]">New chat</p>
+              <p className="text-[12px] text-gray-400 dark:text-[#686D75]">New chat</p>
             </div>
           )}
         </div>
@@ -365,12 +365,12 @@ function SideArea({ onOpenBilling }) {
       ====================================================== */}
       {!collapsed && (
         <div className="px-3 pb-3">
-          <button className="group flex w-full items-center gap-3 rounded-xl border border-[#292C31] bg-[#101215] p-3.5 text-left transition-all duration-200 hover:border-[#3A3D42] hover:bg-[#17191C]" onClick={() => onOpenBilling?.()}>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#34373C] bg-[#181A1D]">
+          <button className="group flex w-full items-center gap-3 rounded-xl border border-gray-200 dark:border-[#292C31] bg-gray-50 dark:bg-[#101215] p-3.5 text-left transition-all duration-200 hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#17191C]" onClick={() => onOpenBilling?.()}>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-300 dark:border-[#34373C] bg-gray-100 dark:bg-[#181A1D]">
               <Sparkles
                 size={16}
                 strokeWidth={1.7}
-                className="text-[#D7D9DC]"
+                className="text-gray-800 dark:text-[#D7D9DC]"
               />
             </div>
 
@@ -379,14 +379,14 @@ function SideArea({ onOpenBilling }) {
                 Upgrade to Pro
               </p>
 
-              <p className="mt-0.5 text-[10px] leading-4 text-[#686D75]">
+              <p className="mt-0.5 text-[10px] leading-4 text-gray-400 dark:text-[#686D75]">
                 More models and higher limits
               </p>
             </div>
 
             <ChevronRight
               size={16}
-              className="text-[#666B72] transition-transform group-hover:translate-x-0.5 group-hover:text-white"
+              className="text-gray-400 dark:text-[#666B72] transition-transform group-hover:translate-x-0.5 group-hover:text-white"
             />
           </button>
         </div>
@@ -396,15 +396,15 @@ function SideArea({ onOpenBilling }) {
           ACCOUNT
       ====================================================== */}
       {/* Account Section */}
-      <div className={`border-t border-[#22252A] ${collapsed ? "p-2" : "p-3"}`}>
+      <div className={`border-t border-gray-200 dark:border-[#22252A] ${collapsed ? "p-2" : "p-3"}`}>
         <div
-          className={`group flex w-full items-center rounded-xl transition-all duration-200 hover:bg-[#15171A] ${
+          className={`group flex w-full items-center rounded-xl transition-all duration-200 hover:bg-gray-100 dark:bg-[#15171A] ${
             collapsed ? "justify-center p-2" : "gap-3 px-2.5 py-2.5"
           }`}
           title="Account settings"
         >
           {/* Avatar */}
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#34383E] bg-[#202329] text-[13px] font-medium text-white">
+          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-300 dark:border-[#34383E] bg-gray-200 dark:bg-[#202329] text-[13px] font-medium text-white">
           {userData?.avatar ? (
               <img
                 src={userData.avatar}
@@ -444,11 +444,11 @@ function SideArea({ onOpenBilling }) {
             <>
               {/* User Details */}
               <div className="min-w-0 flex-1 text-left">
-                <p className="truncate text-[13px] font-medium text-[#E8E9EB]">
+                <p className="truncate text-[13px] font-medium text-gray-900 dark:text-[#E8E9EB]">
                   {userData?.name || userData?.username || "User"}
                 </p>
 
-                <p className="mt-0.5 text-[10px] text-[#686D75]">
+                <p className="mt-0.5 text-[10px] text-gray-400 dark:text-[#686D75]">
                   {userData?.plan ? userData.plan : "Free"} plan
                   {userData?.credits != null
                     ? ` · ${userData.credits}/${userData.totalCredits ?? userData.credits} credits`
@@ -465,7 +465,7 @@ function SideArea({ onOpenBilling }) {
                   onOpenBilling?.();
                 }}
                 title="Billing & plans"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#666B73] transition-all duration-200 hover:bg-[#1A1C20] hover:text-white"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-gray-400 dark:text-[#666B73] transition-all duration-200 hover:bg-gray-100 dark:bg-[#1A1C20] hover:text-white"
               >
                 <Coins size={15} />
               </button>
@@ -473,7 +473,7 @@ function SideArea({ onOpenBilling }) {
               {/* Logout */}
               <LogOut
                 size={17}
-                className="cursor-pointer text-[#666B73] transition-all duration-200 group-hover:rotate-45 group-hover:text-white"
+                className="cursor-pointer text-gray-400 dark:text-[#666B73] transition-all duration-200 group-hover:rotate-45 group-hover:text-white"
                 onClick={async (e) => {
                   e.preventDefault();
                   e.stopPropagation();

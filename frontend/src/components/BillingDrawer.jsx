@@ -221,19 +221,19 @@ function BillingDrawer({ open, onClose }) {
             animate={isMobile ? { x: 0 } : { opacity: 1, scale: 1, y: 0 }}
             exit={isMobile ? { x: "100%" } : { opacity: 0, scale: 0.96, y: 8 }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="fixed right-0 top-0 z-50 flex h-screen w-[420px] max-w-[90vw] flex-col border-l border-[#25282D] bg-[#0A0B0E] text-[#F5F5F5] shadow-2xl md:left-1/2 md:top-1/2 md:h-auto md:max-h-[90vh] md:w-[760px] md:max-w-[92vw] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border"
+            className="fixed right-0 top-0 z-50 flex h-screen w-[420px] max-w-[90vw] flex-col border-l border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#0A0B0E] text-gray-900 dark:text-[#F5F5F5] shadow-2xl md:left-1/2 md:top-1/2 md:h-auto md:max-h-[90vh] md:w-[760px] md:max-w-[92vw] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border"
           >
             {/* Header */}
-            <div className="flex shrink-0 items-center justify-between border-b border-[#22252A] px-5 py-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-gray-200 dark:border-[#22252A] px-5 py-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#30343A] bg-[#111316]">
-                  <Coins size={17} className="text-[#D7D9DC]" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-300 dark:border-[#30343A] bg-white dark:bg-[#111316]">
+                  <Coins size={17} className="text-gray-800 dark:text-[#D7D9DC]" />
                 </div>
                 <div>
                   <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
                     Plans &amp; Billing
                   </h2>
-                  <p className="text-[11px] text-[#686D75]">
+                  <p className="text-[11px] text-gray-400 dark:text-[#686D75]">
                     Manage your subscription and tokens
                   </p>
                 </div>
@@ -241,7 +241,7 @@ function BillingDrawer({ open, onClose }) {
               <button
                 onClick={onClose}
                 aria-label="Close billing"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#25282D] bg-[#111316] text-[#8B8F96] transition-colors hover:border-[#3A3D42] hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#111316] text-gray-500 dark:text-[#8B8F96] transition-colors hover:border-gray-300 dark:border-[#3A3D42] hover:text-white"
               >
                 <X size={16} />
               </button>
@@ -249,9 +249,9 @@ function BillingDrawer({ open, onClose }) {
 
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
               {/* User + token usage */}
-              <div className="rounded-2xl border border-[#25282D] bg-[#111316] p-4">
+              <div className="rounded-2xl border border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#111316] p-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#34383E] bg-[#202329] text-[13px] font-medium text-white">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-300 dark:border-[#34383E] bg-gray-200 dark:bg-[#202329] text-[13px] font-medium text-white">
                     {userData?.avatar ? (
                       <img
                         src={userData.avatar}
@@ -267,12 +267,12 @@ function BillingDrawer({ open, onClose }) {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium text-[#E8E9EB]">
+                    <p className="truncate text-[13px] font-medium text-gray-900 dark:text-[#E8E9EB]">
                       {userData?.name || userData?.username || "User"}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#686D75]">
+                    <p className="mt-0.5 text-[11px] text-gray-400 dark:text-[#686D75]">
                       Current plan:{" "}
-                      <span className="font-medium capitalize text-[#A7ABB1]">
+                      <span className="font-medium capitalize text-gray-600 dark:text-[#A7ABB1]">
                         {currentPlan}
                       </span>
                     </p>
@@ -280,9 +280,9 @@ function BillingDrawer({ open, onClose }) {
                 </div>
 
                 <div className="mt-4">
-                  <div className="flex items-center justify-between text-[11px] text-[#8B8F96]">
+                  <div className="flex items-center justify-between text-[11px] text-gray-500 dark:text-[#8B8F96]">
                     <span>Token usage</span>
-                    <span className="font-medium text-[#A7ABB1]">
+                    <span className="font-medium text-gray-600 dark:text-[#A7ABB1]">
                       {used.toLocaleString()} / {totalCredits.toLocaleString()}
                     </span>
                   </div>
@@ -294,7 +294,7 @@ function BillingDrawer({ open, onClose }) {
                       className="h-full rounded-full bg-gradient-to-r from-[#5B8CFF] to-[#8B5CF6]"
                     />
                   </div>
-                  <p className="mt-2 text-[10px] text-[#686D75]">
+                  <p className="mt-2 text-[10px] text-gray-400 dark:text-[#686D75]">
                     {credits.toLocaleString()} tokens remaining
                     {userData?.planExpiresAt
                       ? ` · renews ${new Date(
@@ -330,12 +330,12 @@ function BillingDrawer({ open, onClose }) {
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.05 * index, duration: 0.25 }}
-                       className={`relative rounded-2xl border p-4 transition-colors md:flex-1 min-w-0 cursor-pointer hover:border-[#5B8CFF]/50 hover:bg-[#13161A] hover:shadow-lg hover:shadow-[#5B8CFF]/10 flex flex-col ${
+                       className={`relative rounded-2xl border p-4 transition-colors md:flex-1 min-w-0 cursor-pointer hover:border-[#5B8CFF]/50 hover:bg-gray-100 dark:bg-[#13161A] hover:shadow-lg hover:shadow-[#5B8CFF]/10 flex flex-col ${
                         isCurrent
                           ? "border-[#5B8CFF]/60 bg-[#5B8CFF]/5"
                           : plan.highlight
-                            ? "border-[#3A3D42] bg-[#111316]"
-                            : "border-[#25282D] bg-[#0E1013]"
+                            ? "border-gray-300 dark:border-[#3A3D42] bg-white dark:bg-[#111316]"
+                            : "border-gray-200 dark:border-[#25282D] bg-gray-50 dark:bg-[#0E1013]"
                       }`}
                     >
                       {plan.highlight && !isCurrent && (
@@ -355,33 +355,33 @@ function BillingDrawer({ open, onClose }) {
                             className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
                               isCurrent
                                 ? "border-[#5B8CFF]/40 bg-[#5B8CFF]/15 text-[#5B8CFF]"
-                                : "border-[#30343A] bg-[#181A1D] text-[#D7D9DC]"
+                                : "border-gray-300 dark:border-[#30343A] bg-gray-100 dark:bg-[#181A1D] text-gray-800 dark:text-[#D7D9DC]"
                             }`}
                           >
                             <Icon size={17} strokeWidth={1.7} />
                           </div>
                           <div>
-                            <p className="text-[14px] font-semibold text-[#F3F4F6]">
+                            <p className="text-[14px] font-semibold text-gray-900 dark:text-[#F3F4F6]">
                               {plan.name}
                             </p>
-                            <p className="text-[11px] text-[#686D75]">
+                            <p className="text-[11px] text-gray-400 dark:text-[#686D75]">
                               {plan.tagline}
                             </p>
                           </div>
                         </div>
                         <div className="text-right">
-                          <p className="text-[18px] font-semibold text-[#F3F4F6]">
+                          <p className="text-[18px] font-semibold text-gray-900 dark:text-[#F3F4F6]">
                             {plan.price === 0 ? "Free" : `₹${plan.price}`}
                           </p>
-                          <p className="text-[10px] text-[#686D75]">
+                          <p className="text-[10px] text-gray-400 dark:text-[#686D75]">
                             {plan.price === 0 ? "forever" : "per 30 days"}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-3 flex items-center gap-1.5 text-[12px] text-[#A7ABB1]">
+                      <div className="mt-3 flex items-center gap-1.5 text-[12px] text-gray-600 dark:text-[#A7ABB1]">
                         <Coins size={13} className="text-[#5B8CFF]" />
-                        <span className="font-medium text-[#D7D9DC]">
+                        <span className="font-medium text-gray-800 dark:text-[#D7D9DC]">
                           {plan.credits.toLocaleString()}
                         </span>{" "}
                         tokens / 30 days
@@ -391,7 +391,7 @@ function BillingDrawer({ open, onClose }) {
                         {plan.features.map((feature) => (
                           <li
                             key={feature}
-                            className="flex items-start gap-2 text-[12px] text-[#8B8F96]"
+                            className="flex items-start gap-2 text-[12px] text-gray-500 dark:text-[#8B8F96]"
                           >
                             <Check
                               size={13}
@@ -412,10 +412,10 @@ function BillingDrawer({ open, onClose }) {
                         }
                         className={`mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl text-[13px] font-semibold transition-all duration-200 text-center ${
                           isCurrent
-                            ? "cursor-default border border-[#2A2D32] bg-[#15171A] text-[#686D75]"
+                            ? "cursor-default border border-gray-200 dark:border-[#2A2D32] bg-gray-100 dark:bg-[#15171A] text-gray-400 dark:text-[#686D75]"
                             : isUpgrade
                               ? "bg-[#5B8CFF] text-white hover:bg-[#4A7BEE] disabled:opacity-60"
-                              : "cursor-default border border-[#2A2D32] bg-[#15171A] text-[#686D75]"
+                              : "cursor-default border border-gray-200 dark:border-[#2A2D32] bg-gray-100 dark:bg-[#15171A] text-gray-400 dark:text-[#686D75]"
                         }`}
                       >
                         {processingPlan === plan.id ? (
@@ -436,7 +436,7 @@ function BillingDrawer({ open, onClose }) {
                 })}
               </div>
 
-              <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#22252A] bg-[#0E1013] px-3 py-2.5 text-[10px] text-[#686D75]">
+              <div className="mt-5 flex items-center gap-2 rounded-xl border border-gray-200 dark:border-[#22252A] bg-gray-50 dark:bg-[#0E1013] px-3 py-2.5 text-[10px] text-gray-400 dark:text-[#686D75]">
                 <ShieldCheck size={13} className="shrink-0 text-[#5B8CFF]" />
                 <span>
                   Payments are securely processed by Razorpay. Plans renew every

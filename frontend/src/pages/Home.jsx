@@ -42,7 +42,7 @@ function Home() {
     }
   }
   return (
-    <div className="h-screen flex bg-black text-white overflow-hidden">
+    <div className="h-screen flex bg-gray-50 text-gray-900 dark:bg-black dark:text-white overflow-hidden">
       <SideArea onOpenBilling={() => setShowBilling(true)} />
       <ChatArea onArtifact={setArtifact} />
       <ArtifactArea

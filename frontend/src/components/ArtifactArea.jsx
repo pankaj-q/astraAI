@@ -299,7 +299,7 @@ function ArtifactArea({ artifact }) {
     if (artifact.loading) {
       return (
         <div className="flex-1 space-y-3 p-4">
-          <div className="h-4 w-1/3 animate-pulse rounded bg-[#252A32]" />
+          <div className="h-4 w-1/3 animate-pulse rounded bg-gray-200 dark:bg-[#252A32]" />
           <div className="h-3 w-full animate-pulse rounded bg-[#1E2228]" />
           <div className="h-3 w-5/6 animate-pulse rounded bg-[#1E2228]" />
           <div className="h-3 w-2/3 animate-pulse rounded bg-[#1E2228]" />
@@ -314,7 +314,7 @@ function ArtifactArea({ artifact }) {
           {artifact.onRetry && (
             <button
               onClick={artifact.onRetry}
-              className="rounded-lg border border-[#252A32] px-3 py-1.5 text-xs text-[#F3F4F6] hover:bg-[#191D24]"
+              className="rounded-lg border border-[#252A32] px-3 py-1.5 text-xs text-gray-900 dark:text-[#F3F4F6] hover:bg-gray-100 dark:bg-[#191D24]"
             >
               Retry
             </button>
@@ -325,7 +325,7 @@ function ArtifactArea({ artifact }) {
 
     if (!artifact.content && !artifact.images?.length && !artifact.slides?.length) {
       return (
-        <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-[#A7ABB1]">
+        <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-gray-600 dark:text-[#A7ABB1]">
           No artifact content available.
         </div>
       );
@@ -334,8 +334,8 @@ function ArtifactArea({ artifact }) {
     if (artifact.type === "pdf") {
       return (
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex shrink-0 items-center gap-2 border-b border-[#24272C] px-3 py-2">
-            <span className="min-w-0 flex-1 truncate text-xs text-[#A7ABB1]">
+          <div className="flex shrink-0 items-center gap-2 border-b border-gray-200 dark:border-[#24272C] px-3 py-2">
+            <span className="min-w-0 flex-1 truncate text-xs text-gray-600 dark:text-[#A7ABB1]">
               {downloadFileName()}
             </span>
             <a
@@ -344,7 +344,7 @@ function ArtifactArea({ artifact }) {
               rel="noreferrer"
               aria-label="Open PDF in a new tab"
               title="Open in new tab"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#252A32] text-[#A7ABB1] transition-colors hover:border-[#3A3D42] hover:text-white"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#252A32] text-gray-600 dark:text-[#A7ABB1] transition-colors hover:border-gray-300 dark:border-[#3A3D42] hover:text-white"
             >
               <ExternalLink size={14} strokeWidth={2} />
             </a>
@@ -370,8 +370,8 @@ function ArtifactArea({ artifact }) {
       const slides = Array.isArray(artifact.slides) ? artifact.slides : [];
       return (
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex shrink-0 items-center gap-2 border-b border-[#24272C] px-3 py-2">
-            <span className="min-w-0 flex-1 truncate text-xs text-[#A7ABB1]">
+          <div className="flex shrink-0 items-center gap-2 border-b border-gray-200 dark:border-[#24272C] px-3 py-2">
+            <span className="min-w-0 flex-1 truncate text-xs text-gray-600 dark:text-[#A7ABB1]">
               {downloadFileName()}
             </span>
             <button
@@ -384,11 +384,11 @@ function ArtifactArea({ artifact }) {
             </button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
-            <div className="mb-3 rounded-lg border border-[#252A32] bg-[#191D24] p-3">
-              <p className="text-sm font-semibold text-[#F3F4F6]">
+            <div className="mb-3 rounded-lg border border-[#252A32] bg-gray-100 dark:bg-[#191D24] p-3">
+              <p className="text-sm font-semibold text-gray-900 dark:text-[#F3F4F6]">
                 {artifact.title || "Presentation"}
               </p>
-              <p className="mt-1 text-xs text-[#A7ABB1]">
+              <p className="mt-1 text-xs text-gray-600 dark:text-[#A7ABB1]">
                 {slides.length} content slide{slides.length === 1 ? "" : "s"} · title slide included
               </p>
             </div>
@@ -396,14 +396,14 @@ function ArtifactArea({ artifact }) {
               {slides.map((slide, index) => (
                 <li
                   key={index}
-                  className="rounded-lg border border-[#252A32] bg-[#111316] p-3"
+                  className="rounded-lg border border-[#252A32] bg-white dark:bg-[#111316] p-3"
                 >
                   <div className="flex items-start gap-2">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#5B8CFF]/15 text-[10px] font-semibold text-[#5B8CFF]">
                       {index + 2}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[#F3F4F6]">
+                      <p className="text-sm font-medium text-gray-900 dark:text-[#F3F4F6]">
                         {slide.title || `Slide ${index + 2}`}
                       </p>
                       {Array.isArray(slide.bullets) && slide.bullets.length > 0 && (
@@ -411,7 +411,7 @@ function ArtifactArea({ artifact }) {
                           {slide.bullets.map((bullet, bulletIndex) => (
                             <li
                               key={bulletIndex}
-                              className="flex items-start gap-1.5 text-xs text-[#A7ABB1]"
+                              className="flex items-start gap-1.5 text-xs text-gray-600 dark:text-[#A7ABB1]"
                             >
                               <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#5B8CFF]" />
                               <span>{bullet}</span>
@@ -421,7 +421,7 @@ function ArtifactArea({ artifact }) {
                       )}
                       {Array.isArray(slide.paragraphs) &&
                         slide.paragraphs.length > 0 && (
-                          <p className="mt-1.5 text-xs text-[#A7ABB1]">
+                          <p className="mt-1.5 text-xs text-gray-600 dark:text-[#A7ABB1]">
                             {slide.paragraphs.join(" ")}
                           </p>
                         )}
@@ -431,7 +431,7 @@ function ArtifactArea({ artifact }) {
               ))}
             </ol>
             {slides.length === 0 && (
-              <p className="text-center text-xs text-[#A7ABB1]">
+              <p className="text-center text-xs text-gray-600 dark:text-[#A7ABB1]">
                 No slide details available. Use Download PPTX to open the file.
               </p>
             )}
@@ -449,13 +449,13 @@ function ArtifactArea({ artifact }) {
         <button
           onClick={() => setCollapsed(false)}
           aria-label="Open artifact panel"
-          className="fixed bottom-4 right-4 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-[#252A32] bg-[#14171C] text-[#A7ABB1] shadow-lg transition-colors hover:text-white md:hidden"
+          className="fixed bottom-4 right-4 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-[#252A32] bg-white dark:bg-[#14171C] text-gray-600 dark:text-[#A7ABB1] shadow-lg transition-colors hover:text-white md:hidden"
         >
           <ChevronsLeft size={20} />
         </button>
       )}
       <aside
-        className={`flex h-screen shrink-0 flex-col overflow-hidden border-l border-[#24272C] bg-[#14171C] text-[#F3F4F6] transition-[width] duration-300 ease-in-out ${
+        className={`flex h-screen shrink-0 flex-col overflow-hidden border-l border-gray-200 dark:border-[#24272C] bg-white dark:bg-[#14171C] text-gray-900 dark:text-[#F3F4F6] transition-[width] duration-300 ease-in-out ${
           collapsed ? "hidden md:flex" : "fixed inset-0 z-50 md:relative md:inset-auto md:z-auto"
         }`}
         style={{ width: collapsed ? 48 : (typeof window !== "undefined" && window.innerWidth < 768 ? "100%" : width), maxWidth: collapsed ? 48 : "65vw" }}
@@ -474,7 +474,7 @@ function ArtifactArea({ artifact }) {
             onClick={() => setCollapsed(false)}
             aria-label="Open artifact panel"
             title="Open artifact panel"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#252A32] bg-[#111316] text-[#A7ABB1] transition-colors hover:border-[#3A3D42] hover:bg-[#191D24] hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#252A32] bg-white dark:bg-[#111316] text-gray-600 dark:text-[#A7ABB1] transition-colors hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#191D24] hover:text-white"
           >
             <ChevronsLeft size={18} />
           </button>
@@ -483,7 +483,7 @@ function ArtifactArea({ artifact }) {
             title={artifact.title || "Artifact"}
             className="flex min-h-0 flex-1 items-center justify-center overflow-hidden hover:text-white"
           >
-            <span className="max-h-[70vh] overflow-hidden text-ellipsis whitespace-nowrap text-xs font-medium text-[#A7ABB1] [writing-mode:vertical-rl] rotate-180">
+            <span className="max-h-[70vh] overflow-hidden text-ellipsis whitespace-nowrap text-xs font-medium text-gray-600 dark:text-[#A7ABB1] [writing-mode:vertical-rl] rotate-180">
               {artifact.title || "Artifact"}
             </span>
           </button>
@@ -491,14 +491,14 @@ function ArtifactArea({ artifact }) {
       ) : (
         <>
           {/* Header: right panel toggle sits at the top-right corner */}
-          <div className="flex shrink-0 items-start justify-between gap-2 border-b border-[#24272C] bg-[#111316] px-4 py-3">
+          <div className="flex shrink-0 items-start justify-between gap-2 border-b border-gray-200 dark:border-[#24272C] bg-white dark:bg-[#111316] px-4 py-3">
             <div className="flex min-w-0 items-center gap-2">
-              <Icon size={16} strokeWidth={2} className="shrink-0 text-[#A7ABB1]" />
+              <Icon size={16} strokeWidth={2} className="shrink-0 text-gray-600 dark:text-[#A7ABB1]" />
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-[#F3F4F6]">
+                <p className="truncate text-sm font-medium text-gray-900 dark:text-[#F3F4F6]">
                   {artifact.title || "Artifact"}
                 </p>
-                <p className="text-[11px] capitalize text-[#A7ABB1]">
+                <p className="text-[11px] capitalize text-gray-600 dark:text-[#A7ABB1]">
                   {meta.label}
                   {artifact.updatedAt
                     ? ` · ${new Date(artifact.updatedAt).toLocaleTimeString()}`
@@ -515,7 +515,7 @@ function ArtifactArea({ artifact }) {
                   onClick={handleCopy}
                   aria-label="Copy artifact"
                   title={copied ? "Copied!" : "Copy"}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#A7ABB1] transition-colors hover:bg-[#191D24] hover:text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-600 dark:text-[#A7ABB1] transition-colors hover:bg-gray-100 dark:bg-[#191D24] hover:text-white"
                 >
                   {copied ? (
                     <span className="text-[11px] font-medium text-[#22C55E]">Copied</span>
@@ -528,7 +528,7 @@ function ArtifactArea({ artifact }) {
                 onClick={handleDownload}
                 aria-label="Download artifact"
                 title="Download"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-[#A7ABB1] transition-colors hover:bg-[#191D24] hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-600 dark:text-[#A7ABB1] transition-colors hover:bg-gray-100 dark:bg-[#191D24] hover:text-white"
               >
                 <Download size={16} strokeWidth={2} />
               </button>
@@ -536,7 +536,7 @@ function ArtifactArea({ artifact }) {
                 onClick={() => setCollapsed(true)}
                 aria-label="Collapse artifact panel"
                 title="Collapse"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#252A32] bg-[#14171C] text-[#A7ABB1] transition-colors hover:border-[#3A3D42] hover:bg-[#191D24] hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#252A32] bg-white dark:bg-[#14171C] text-gray-600 dark:text-[#A7ABB1] transition-colors hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#191D24] hover:text-white"
               >
                 <ChevronsRight size={18} />
               </button>
@@ -548,13 +548,13 @@ function ArtifactArea({ artifact }) {
             artifact.type !== "pdf" &&
             artifact.type !== "ppt" &&
             artifact.type !== "pptx" && (
-            <div className="flex shrink-0 items-center gap-1 border-b border-[#24272C] bg-[#111316] px-2 py-1.5">
+            <div className="flex shrink-0 items-center gap-1 border-b border-gray-200 dark:border-[#24272C] bg-white dark:bg-[#111316] px-2 py-1.5">
               <button
                 onClick={() => setView("code")}
                 className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   activeView === "code"
-                    ? "bg-[#191D24] text-[#F3F4F6]"
-                    : "text-[#A7ABB1] hover:text-white"
+                    ? "bg-gray-100 dark:bg-[#191D24] text-gray-900 dark:text-[#F3F4F6]"
+                    : "text-gray-600 dark:text-[#A7ABB1] hover:text-white"
                 }`}
               >
                 <Code2 size={14} strokeWidth={2} />
@@ -565,8 +565,8 @@ function ArtifactArea({ artifact }) {
                   onClick={() => setView("preview")}
                   className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
                     activeView === "preview"
-                      ? "bg-[#191D24] text-[#F3F4F6]"
-                      : "text-[#A7ABB1] hover:text-white"
+                      ? "bg-gray-100 dark:bg-[#191D24] text-gray-900 dark:text-[#F3F4F6]"
+                      : "text-gray-600 dark:text-[#A7ABB1] hover:text-white"
                   }`}
                 >
                   <Eye size={14} strokeWidth={2} />
@@ -578,8 +578,8 @@ function ArtifactArea({ artifact }) {
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{renderBody()}</div>
 
-          <div className="shrink-0 border-t border-[#24272C] bg-[#111316] px-4 py-2.5">
-            <p className="text-center text-[11px] text-[#A7ABB1]">
+          <div className="shrink-0 border-t border-gray-200 dark:border-[#24272C] bg-white dark:bg-[#111316] px-4 py-2.5">
+            <p className="text-center text-[11px] text-gray-600 dark:text-[#A7ABB1]">
               Generated by AstraAI — verify important information.
             </p>
           </div>
