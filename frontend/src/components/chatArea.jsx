@@ -201,9 +201,18 @@ function ChatArea({ onArtifact }) {
       }
     } catch (err) {
       console.error("Message error:", err);
-      const msg =
-        err?.response?.data?.message || err?.message || "Failed to send message. Try again.";
-      setError(msg);
+      const data = err?.response?.data;
+      if (err?.response?.status === 429) {
+        // Rate limit: show it as the assistant reply, right under the user prompt.
+        dispatch(
+          addMessage({
+            role: "assistant",
+            content: data?.message || "Rate limit reached. Please try again shortly.",
+          }),
+        );
+      } else {
+        setError(data?.message || err?.message || "Failed to send message. Try again.");
+      }
     } finally {
       setLoading(false);
     }

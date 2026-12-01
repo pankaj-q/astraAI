@@ -21,11 +21,11 @@ function MessageBubble({ message }) {
 
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
-      <div className="group max-w-full">
+      <div className={`group ${isUser ? "max-w-[85%]" : "max-w-full"}`}>
         <div
           className={`px-4 py-3 text-sm ${
             isUser
-              ? "w-fit max-w-[85%] rounded-2xl bg-gray-200 dark:bg-[#292D35] text-gray-900 dark:text-[#F3F4F6]"
+              ? "w-fit max-w-full rounded-2xl bg-gray-200 dark:bg-[#292D35] text-gray-900 dark:text-[#F3F4F6]"
               : "w-full rounded-none bg-gray-100 dark:bg-[#15171A] text-gray-700 dark:text-[#D1D5DB]"
           }`}
         >
