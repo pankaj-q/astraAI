@@ -228,7 +228,7 @@ function ChatArea({ onArtifact }) {
             <p className="text-sm text-[#F87171]">{error}</p>
           </div>
         )}
-        <MessageList loading={loading} />
+        <MessageList loading={loading} onSendStarter={handleSendMessage} />
       </div>
 
       <div className="shrink-0 bg-gray-100 dark:bg-[#15171A]">

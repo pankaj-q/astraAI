@@ -28,17 +28,11 @@ function SideArea({ onOpenBilling }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const touchStartX = useRef(null);
   const drawerTouchStartX = useRef(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
    const { conversations, selectedConversation } = useSelector(
      (state) => state.conversations,
    );
 
-  const filteredConversations = (conversations || []).filter((conversation) =>
-    (conversation.title || "")
-      .toLowerCase()
-      .includes(searchQuery.trim().toLowerCase()),
-  );
+  const filteredConversations = conversations || [];
   const {userData} = useSelector((state) => state.user);
 
   useEffect(() => {
@@ -189,16 +183,16 @@ function SideArea({ onOpenBilling }) {
         {/* New Chat */}
         <button
           onClick={handleConversatoin}
-          className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:text-white ${
+          className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left rounded-xl transition-colors hover:bg-gray-100 dark:hover:bg-[#1E2024] ${
             collapsed ? "justify-center px-0 py-2" : ""
           }`}
           title="New chat"
         >
-          <SquarePen size={17} strokeWidth={2} className="shrink-0" />
+          <SquarePen size={17} strokeWidth={2} className="shrink-0 text-gray-600 dark:text-[#A7ABB1]" />
 
           {!collapsed && (
             <>
-              <span className="text-[13px] font-medium">New chat</span>
+              <span className="text-[13px] font-medium text-gray-900 dark:text-white">New chat</span>
 
               <span className="ml-auto text-[11px] text-gray-400 dark:text-[#686D75]">⌘ N</span>
             </>
@@ -211,42 +205,26 @@ function SideArea({ onOpenBilling }) {
         )}
 
         {/* Search */}
-        {!searchOpen && (
         <button
-          onClick={() => setSearchOpen(true)}
-          className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left text-gray-500 dark:text-[#858990] transition-colors hover:text-white ${
+          onClick={() => {}}
+          className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left rounded-xl transition-colors hover:bg-gray-100 dark:hover:bg-[#1E2024] ${
             collapsed ? "justify-center px-0 py-2" : ""
           }`}
           title="Search chats"
         >
-          <Search size={17} className="shrink-0" />
+          <Search size={17} strokeWidth={2} className="shrink-0 text-gray-500 dark:text-[#858990]" />
 
           {!collapsed && (
             <>
-              <span className="text-[13px]">Search chats</span>
+              <span className="text-[13px] text-gray-700 dark:text-[#D1D5DB]">Search chats</span>
 
               <span className="ml-auto text-[11px] text-gray-400 dark:text-[#686D75]">⌘ K</span>
             </>
           )}
         </button>
-        )}
 
-        {searchOpen && (
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onBlur={() => {
-              if (!searchQuery.trim()) setSearchOpen(false);
-            }}
-            placeholder="Search chats..."
-            className="mt-2.5 w-full rounded-xl border border-gray-300 dark:border-[#30343A] bg-white dark:bg-[#111316] px-3 py-2 text-[13px] text-gray-900 dark:text-[#E8E9EB] outline-none placeholder:text-gray-400 dark:text-[#686D75]"
-            autoFocus
-          />
-        )}
-
-        {/* Thin divider after search when not in search mode */}
-        {!collapsed && !searchOpen && (
+        {/* Thin divider */}
+        {!collapsed && (
           <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-3.5 my-1" />
         )}
       </div>
@@ -259,14 +237,11 @@ function SideArea({ onOpenBilling }) {
       >
         {/* RECENT HEADER */}
         {!collapsed && (
-          <>
-            <div className="mb-1 flex items-center justify-between px-2">
-              <span className="text-[10px] font-semibold tracking-[0.16em] text-gray-400 dark:text-[#656A72]">
-                RECENT
-              </span>
-            </div>
-            <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-2" />
-          </>
+          <div className="mb-1 flex items-center px-2">
+            <span className="text-[10px] font-semibold tracking-[0.16em] text-gray-400 dark:text-[#656A72] border-b border-gray-200 dark:border-[#24272C] pb-1">
+              RECENT
+            </span>
+          </div>
         )}
 
         {/* CONVERSATION LIST */}
@@ -350,14 +325,7 @@ function SideArea({ onOpenBilling }) {
             })
           ) : (
             /* No conversations */
-            <div className="px-2 py-6 text-center">
-              <MessageCircle
-                size={18}
-                className="mx-auto mb-2 text-gray-400 dark:text-[#555A61]"
-              />
-
-              <p className="text-[12px] text-gray-400 dark:text-[#686D75]">New chat</p>
-            </div>
+            <div className="px-2 py-6 text-center" />
           )}
         </div>
       </div>
@@ -369,16 +337,18 @@ function SideArea({ onOpenBilling }) {
         <div className="px-3 py-2">
           <button
             onClick={() => onOpenBilling?.()}
-            className="flex w-full items-center gap-2 px-2 py-1.5 text-left transition-colors hover:text-white"
+            className="flex w-full items-start gap-2 px-2 py-1.5 text-left rounded-xl transition-colors hover:bg-gray-100 dark:hover:bg-[#1E2024]"
             title="Upgrade to Pro"
           >
-            <Sparkles size={16} strokeWidth={2} className="shrink-0 text-[#5B8CFF]" />
-            <span className="text-[13px] font-semibold text-gray-900 dark:text-white">
-              Upgrade to Pro
-            </span>
-            <span className="ml-auto text-[11px] text-gray-400 dark:text-[#686D75]">
-              More models & higher limits
-            </span>
+            <Sparkles size={16} strokeWidth={2} className="shrink-0 mt-0.5 text-[#5B8CFF]" />
+            <div className="flex flex-col min-w-0">
+              <span className="text-[13px] font-semibold text-gray-900 dark:text-white">
+                Upgrade to Pro
+              </span>
+              <span className="text-[11px] text-gray-500 dark:text-[#9AA0A6]">
+                More models & higher limits
+              </span>
+            </div>
           </button>
           <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-2 my-1" />
         </div>

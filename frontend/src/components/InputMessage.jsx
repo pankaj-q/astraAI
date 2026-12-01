@@ -138,7 +138,7 @@ function InputMessage({ onSend, loading = false }) {
             }}
             onKeyUp={stopTypingSound}
             onBlur={stopTypingSound}
-            placeholder="ask whatever you want...."
+            placeholder="Message Astra…"
             rows={1}
             disabled={loading}
             className="max-h-40 min-h-14 w-full resize-none bg-transparent px-4 py-4 text-sm leading-6 text-gray-900 dark:text-[#E8E9EB] outline-none placeholder:text-gray-400 dark:text-[#686D75] disabled:opacity-60"

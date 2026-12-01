@@ -1,8 +1,15 @@
 import { useSelector } from "react-redux";
-import { Sparkles, MessageCircle } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import MessageBubble from "./messageBubble.jsx";
 
-function MessageList({ loading = false }) {
+const STARTER_PROMPTS = [
+  "Write a Python script to scrape a website",
+  "Summarize the key points of a research paper",
+  "Create a meal plan for a week with recipes",
+  "Explain quantum computing in simple terms",
+];
+
+function MessageList({ loading = false, onSendStarter }) {
   const { messages = [] } = useSelector((state) => state.message);
 
   const showWelcome = messages.length === 0;
@@ -16,7 +23,7 @@ function MessageList({ loading = false }) {
           </div>
 
           <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-[#E8E9EB] sm:text-3xl">
-            AstraAI — Ask whatever you want.
+            Astra — Ask whatever you want.
           </h1>
 
           <p className="mt-3 max-w-md text-sm leading-6 text-[#858A93]">
@@ -24,9 +31,16 @@ function MessageList({ loading = false }) {
             idea starts here.
           </p>
 
-          <div className="mt-8 flex items-center gap-2 rounded-full border border-gray-300 dark:border-[#30343A] bg-white dark:bg-[#111316] px-4 py-2 text-xs text-[#858A93]">
-            <MessageCircle size={14} />
-            <span>Ready when you are</span>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 max-w-md">
+            {STARTER_PROMPTS.map((prompt, i) => (
+              <button
+                key={i}
+                onClick={() => onSendStarter?.(prompt)}
+                className="flex-1 min-w-[140px] rounded-xl border border-gray-300 dark:border-[#30343A] bg-white dark:bg-[#111316] px-4 py-2.5 text-sm text-gray-700 dark:text-[#D1D5DB] text-left transition-colors hover:bg-gray-50 dark:hover:bg-[#1E2024] focus:outline-none focus:ring-2 focus:ring-[#5B8CFF]"
+              >
+                {prompt}
+              </button>
+            ))}
           </div>
         </div>
       ) : (
