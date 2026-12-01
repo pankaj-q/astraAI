@@ -135,12 +135,14 @@ const agentMap = {
   "pdfagent": "pdf",
   "pptagent": "ppt",
   "imageagent": "image",
+  "pdfragagent": "pdfrag",
   "chat": "chat",
   "search": "search",
   "code": "code",
   "pdf": "pdf",
   "ppt": "ppt",
   "image": "image",
+  "pdfRag": "pdfrag"
 };
 const mapped = agentMap[raw] || raw;
 return {
