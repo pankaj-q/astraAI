@@ -330,7 +330,7 @@ function BillingDrawer({ open, onClose }) {
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.05 * index, duration: 0.25 }}
-                       className={`relative rounded-2xl border p-4 transition-colors md:flex-1 min-w-0 cursor-pointer hover:border-[#5B8CFF]/50 hover:bg-[#13161A] hover:shadow-lg hover:shadow-[#5B8CFF]/10 ${
+                       className={`relative rounded-2xl border p-4 transition-colors md:flex-1 min-w-0 cursor-pointer hover:border-[#5B8CFF]/50 hover:bg-[#13161A] hover:shadow-lg hover:shadow-[#5B8CFF]/10 flex flex-col ${
                         isCurrent
                           ? "border-[#5B8CFF]/60 bg-[#5B8CFF]/5"
                           : plan.highlight
@@ -410,7 +410,7 @@ function BillingDrawer({ open, onClose }) {
                           processingPlan === plan.id ||
                           plan.price === 0
                         }
-                        className={`mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
+                        className={`mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl text-[13px] font-semibold transition-all duration-200 text-center ${
                           isCurrent
                             ? "cursor-default border border-[#2A2D32] bg-[#15171A] text-[#686D75]"
                             : isUpgrade
