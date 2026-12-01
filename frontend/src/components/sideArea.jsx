@@ -178,9 +178,9 @@ function SideArea({ onOpenBilling }) {
               <h1 className="text-[18px] font-semibold tracking-[-0.02em]">
                 Astra
               </h1>
-              <p className="mt-0.5 text-[10px] tracking-[0.14em] text-gray-400 dark:text-[#666B73]">
+              {/* <p className="mt-0.5 text-[10px] tracking-[0.14em] text-gray-400 dark:text-[#666B73]">
                 INTELLIGENT WORKSPACE
-              </p>
+              </p> */}
             </div>
           )}
         </div>
