@@ -32,7 +32,7 @@ const openRouterModel = new ChatOpenRouter({
 export const getModel = (agent) => {
   switch (agent) {
     case "coding":
-      return openRouterModel;
+      return codingModel;
 
     case "pdf":
     case "ppt":
