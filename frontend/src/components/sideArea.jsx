@@ -294,7 +294,7 @@ function SideArea({ onOpenBilling }) {
                   tabIndex={0}
                   className={`group relative flex w-[96%] mx-auto cursor-pointer items-center rounded-xl border transition-all duration-200 ${
                     isSelected
-                      ? "border-gray-300 dark:border-[#3A3D42] bg-gray-200 dark:bg-[#25282D] text-white"
+                      ? "border-gray-300 dark:border-[#3A3D42] bg-gray-200 dark:bg-[#25282D] text-gray-900 dark:text-white"
                       : "border-transparent hover:border-gray-200 dark:border-[#292C31] hover:bg-gray-100 dark:bg-[#15171A]"
                   } ${
                     collapsed
@@ -313,8 +313,8 @@ function SideArea({ onOpenBilling }) {
                     strokeWidth={1.6}
                     className={`shrink-0 transition-colors ${
                       isSelected
-                        ? "text-white"
-                        : "text-gray-400 dark:text-[#676C73] group-hover:text-white"
+                        ? "text-gray-900 dark:text-white"
+                        : "text-gray-400 dark:text-[#676C73] group-hover:text-gray-900 dark:group-hover:text-white"
                     }`}
                   />
 
@@ -325,8 +325,8 @@ function SideArea({ onOpenBilling }) {
                         <p
                           className={`break-words text-[13px] transition-colors ${
                             isSelected
-                              ? "font-medium text-white"
-                              : "text-gray-600 dark:text-[#A7ABB1] group-hover:text-white"
+                              ? "font-medium text-gray-900 dark:text-white"
+                              : "text-gray-600 dark:text-[#A7ABB1] group-hover:text-gray-900 dark:group-hover:text-white"
                           }`}
                         >
                           {title}
