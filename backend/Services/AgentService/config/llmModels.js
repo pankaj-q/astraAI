@@ -19,7 +19,7 @@ const codingModel = new ChatGroq({
 });
 
 const geminiModel = new ChatGoogleGenerativeAI({
-  model: "gemini-3.8-flash",
+  model: "gemini-3.1-flash-lite",
   temperature: 0,
   maxRetries: 2,
 });
