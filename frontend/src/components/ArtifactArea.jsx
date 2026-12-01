@@ -444,15 +444,27 @@ function ArtifactArea({ artifact }) {
   };
 
   return (
-    <aside
-      className="relative flex h-screen shrink-0 flex-col overflow-hidden border-l border-[#24272C] bg-[#14171C] text-[#F3F4F6] transition-[width] duration-300 ease-in-out"
-      style={{ width: collapsed ? 48 : width, maxWidth: collapsed ? 48 : "65vw" }}
-    >
+    <>
+      {collapsed && (
+        <button
+          onClick={() => setCollapsed(false)}
+          aria-label="Open artifact panel"
+          className="fixed bottom-4 right-4 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-[#252A32] bg-[#14171C] text-[#A7ABB1] shadow-lg transition-colors hover:text-white md:hidden"
+        >
+          <ChevronsLeft size={20} />
+        </button>
+      )}
+      <aside
+        className={`flex h-screen shrink-0 flex-col overflow-hidden border-l border-[#24272C] bg-[#14171C] text-[#F3F4F6] transition-[width] duration-300 ease-in-out ${
+          collapsed ? "hidden md:flex" : "fixed inset-0 z-50 md:relative md:inset-auto md:z-auto"
+        }`}
+        style={{ width: collapsed ? 48 : (typeof window !== "undefined" && window.innerWidth < 768 ? "100%" : width), maxWidth: collapsed ? 48 : "65vw" }}
+      >
       {/* Resize handle between chat area and artifact area */}
       {!collapsed && (
         <div
           onMouseDown={startDrag}
-          className="absolute left-0 top-0 z-20 h-full w-1 cursor-col-resize bg-transparent transition-colors hover:bg-[#5B8CFF]/40"
+          className="absolute left-0 top-0 z-20 hidden h-full w-1 cursor-col-resize bg-transparent transition-colors hover:bg-[#5B8CFF]/40 md:block"
         />
       )}
 
@@ -574,6 +586,7 @@ function ArtifactArea({ artifact }) {
         </>
       )}
     </aside>
+    </>
   );
 }
 

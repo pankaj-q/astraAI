@@ -11,7 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getConversations } from "../features/getCoversations.js";
 import { deleteConversation } from "../features/deleteConversation.js";
@@ -27,6 +27,9 @@ function SideArea() {
   const dispatch = useDispatch();
 //   const [imageError, setImageError] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const touchStartX = useRef(null);
+  const drawerTouchStartX = useRef(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [showBilling , setShowBilling] = useState(false)
@@ -40,6 +43,36 @@ function SideArea() {
       .includes(searchQuery.trim().toLowerCase()),
   );
   const {userData} = useSelector((state) => state.user);
+
+  useEffect(() => {
+    if (mobileOpen) return;
+    const onStart = (e) => {
+      const t = e.touches?.[0];
+      if (t && t.clientX < 24) touchStartX.current = t.clientX;
+      else touchStartX.current = null;
+    };
+    const onEnd = (e) => {
+      if (touchStartX.current === null) return;
+      const t = e.changedTouches?.[0];
+      if (t && t.clientX - touchStartX.current > 60) setMobileOpen(true);
+      touchStartX.current = null;
+    };
+    window.addEventListener("touchstart", onStart, { passive: true });
+    window.addEventListener("touchend", onEnd, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", onStart);
+      window.removeEventListener("touchend", onEnd);
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
 
   useEffect(() => {
     const getConv = async () => {
@@ -56,6 +89,7 @@ function SideArea() {
 
   const handleConversatoin = () => {
     dispatch(setSelectedConversation(null));
+    setMobileOpen(false);
   }
 
   const handleDeleteConversation = async (e, conversation) => {
@@ -74,11 +108,43 @@ function SideArea() {
   };
 
   return (
-    <aside
-      className={`group/sidebar relative flex h-screen shrink-0 flex-col overflow-hidden border-r border-[#24272C] bg-[#090A0C] text-[#F5F5F5] transition-all duration-300 ease-in-out ${
-        collapsed ? "w-[72px]" : "w-[280px]"
-      }`}
-    >
+    <>
+      {/* Mobile hamburger */}
+      <button
+        onClick={() => setMobileOpen(true)}
+        aria-label="Open sidebar"
+        className="fixed left-3 top-3 z-40 flex h-9 w-9 items-center justify-center rounded-lg border border-[#25282D] bg-[#111316] text-[#8B8F96] transition-colors hover:text-white md:hidden"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+
+      {/* Backdrop */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/50 md:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      <aside
+        onTouchStart={(e) => {
+          const t = e.touches?.[0];
+          drawerTouchStartX.current = t ? t.clientX : null;
+        }}
+        onTouchEnd={(e) => {
+          if (drawerTouchStartX.current === null) return;
+          const t = e.changedTouches?.[0];
+          if (t && drawerTouchStartX.current - t.clientX > 60) setMobileOpen(false);
+          drawerTouchStartX.current = null;
+        }}
+        className={`group/sidebar flex h-screen shrink-0 flex-col overflow-hidden border-r border-[#24272C] bg-[#090A0C] text-[#F5F5F5] transition-all duration-300 ease-in-out fixed md:relative z-40 md:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        } ${collapsed ? "w-[72px]" : "w-[280px]"}`}
+      >
       {/* =====================================================
           COLLAPSE BUTTON
       ====================================================== */}
@@ -221,9 +287,10 @@ function SideArea() {
               return (
                 <div
                   key={conversationId}
-                  onClick={() =>
-                    dispatch(setSelectedConversation(conversation))
-                  }
+                  onClick={() => {
+                    dispatch(setSelectedConversation(conversation));
+                    setMobileOpen(false);
+                  }}
                   title={title}
                   role="button"
                   tabIndex={0}
@@ -434,6 +501,7 @@ function SideArea() {
       onClose = {() => {setShowBilling(false)}}
       />
     </aside>
+    </>
   );
 }
 

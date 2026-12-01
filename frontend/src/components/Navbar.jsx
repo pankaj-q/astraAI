@@ -8,7 +8,7 @@ function Navbar() {
   const title = selectedConversation?.title?.trim() || "New chat";
 
   return (
-    <nav className="flex h-[45px] w-full shrink-0 items-center px-5">
+    <nav className="flex h-[45px] w-full shrink-0 items-center pl-14 pr-5 md:px-5">
       {/* Conversation Icon */}
       <div className="flex h-8 w-8 shrink-0 items-center justify-center">
         <MessageCircle size={16} strokeWidth={1.7} className="text-[#B7BBC1]" />
