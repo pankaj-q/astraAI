@@ -7,6 +7,7 @@ import { addMessage } from "../config/memory.js";
 const getAgent = async (req, res) => {
   try {
     const { prompt, conversationId , agent} = req.body;
+    const file = req.file
      await addMessage(conversationId, "user", prompt);
    
     console.log("Conversation ID:", conversationId);
@@ -20,6 +21,7 @@ const getAgent = async (req, res) => {
       prompt,
       conversationId,
       agent,
+      file
     });
 
     const response = result.aiResponse;

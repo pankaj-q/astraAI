@@ -8,6 +8,21 @@ export const router = async(state) => {
    }
 }
 
+if(state.file.mimetype == "applicatin/pdf"){
+   return {
+      ...state,
+      agent: "pdfRag"
+   }
+}
+
+if (state.file.mimetype.startsWith("image/")) {
+  return {
+    ...state,
+    agent: "imageRag",
+  };
+}
+
+
    const llm = getModel("router");
    const prompt = `You are the ROUTER of a multi-agent AI system astraAI.
 
