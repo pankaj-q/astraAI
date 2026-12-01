@@ -88,6 +88,7 @@ Your goal is to help users understand what is inside an image and extract the ma
       }),
     ];
     const response = await llm.invoke(messages);
+    // await deductCredits(state.userId, "image");
     return {
       ...state,
       aiResponse: response.content,

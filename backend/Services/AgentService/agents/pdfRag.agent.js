@@ -7,9 +7,8 @@ import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 
 
 
-export const pdfAnalyzer = async(state) => {
+export const pdfAnalyzer = async (state) => {
    try {
-     const llm  = getModel("pdfRag")
      const buffer = fs.readFileSync(state.file.path)
      const pdf = new PDFParse({
         data: buffer
@@ -23,6 +22,11 @@ export const pdfAnalyzer = async(state) => {
     const docs = await splitter.createDocuments([text])
     const collectionName = `pdf-${Date.now()}`;
     const store = await vectorStore(docs, collectionName)
+
+    const relevantDocs = await store.similaritySearch(state.prompt,5)
+    const context = relevantDocs.map(d =>d.pageContent).join("/n/n")
+
+    const llm = getModel("pdfRag")
      const messages = [
        new SystemMessage(
          `You are AstraAI Document Intelligence, an advanced AI-powered PDF analysis and document research assistant integrated into the AstraAI platform.
@@ -93,17 +97,13 @@ Act like a document research expert who can understand complex documents and exp
 
 Your goal is to transform uploaded PDFs into searchable, understandable, and interactive knowledge sources.`,
        ),
-       new HumanMessage({
-         content: [
-           {
-             type: "text",
-             text: state.prompt || "analyse the pdf",
-           },
-         ],
-       }),
-     ];
-
+       new HumanMessage(`
+        Context:${context}
+        Question:${state.prompt}`
+       )
+     ]
      const response = await llm.invoke(messages)
+    //  await deductCredits(state.userId, "pdf")
      return {
         ...state,
         aiResponse:response.content
@@ -115,5 +115,8 @@ Your goal is to transform uploaded PDFs into searchable, understandable, and int
         ...state,
         aiResponse: "failed to analyze pdf"
      }
+   }
+   finally{
+    fs.unlinkSync(state.file.path)
    }
 }
