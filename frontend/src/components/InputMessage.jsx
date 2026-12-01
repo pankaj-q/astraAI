@@ -10,6 +10,7 @@ function InputMessage({ onSend, loading = false }) {
   const[selectedAgent, setSelectedAgent] = useState("auto");
   const [agentMenuOpen, setAgentMenuOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem("astra:typingSound") !== "off");
   const dropdownRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -88,7 +89,41 @@ function InputMessage({ onSend, loading = false }) {
     <div className="w-full bg-[#15171A] px-4 pb-5 pt-3 sm:px-6">
       <form onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl">
         <div className="rounded-2xl border border-[#363A40] bg-[#111316]">
-
+          {selectedFile && (
+            <div className="flex items-center gap-2 px-4 pt-3 pb-1">
+              <span className="inline-flex items-center gap-2 rounded-lg border border-[#30343A] bg-[#1A1C20] px-2.5 py-1 text-xs text-[#A7ABB1]">
+                {previewUrl ? (
+                  <img
+                    src={previewUrl}
+                    alt={selectedFile.name}
+                    className="h-9 w-9 shrink-0 rounded-lg object-cover"
+                  />
+                ) : (
+                  <Paperclip size={12} />
+                )}
+                <span className="max-w-[140px] truncate">{selectedFile.name}</span>
+                <span className="shrink-0 text-[#686D75]">
+                  {selectedFile.size < 1024
+                    ? `${selectedFile.size} B`
+                    : selectedFile.size < 1024 * 1024
+                    ? `${(selectedFile.size / 1024).toFixed(1)} KB`
+                    : `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB`}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Remove attachment"
+                  onClick={() => {
+                    setSelectedFile(null);
+                    if (previewUrl) URL.revokeObjectURL(previewUrl);
+                    setPreviewUrl(null);
+                  }}
+                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-[#686D75] hover:bg-[#25282E] hover:text-white"
+                >
+                  ×
+                </button>
+              </span>
+            </div>
+          )}
           <textarea
             id="message"
             name="message"
@@ -108,23 +143,6 @@ function InputMessage({ onSend, loading = false }) {
             disabled={loading}
             className="max-h-40 min-h-14 w-full resize-none bg-transparent px-4 py-4 text-sm leading-6 text-[#E8E9EB] outline-none placeholder:text-[#686D75] disabled:opacity-60"
           />
-
-          {selectedFile && (
-            <div className="flex items-center gap-2 px-4 pb-2">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#30343A] bg-[#1A1C20] px-2.5 py-1 text-xs text-[#A7ABB1]">
-                <Paperclip size={12} />
-                <span className="max-w-[200px] truncate">{selectedFile.name}</span>
-                <button
-                  type="button"
-                  aria-label="Remove attachment"
-                  onClick={() => setSelectedFile(null)}
-                  className="text-[#686D75] hover:text-white"
-                >
-                  ×
-                </button>
-              </span>
-            </div>
-          )}
           <div className="flex items-center justify-between px-3 pb-3">
             <div className="flex items-center gap-2">
               <input
@@ -134,7 +152,14 @@ function InputMessage({ onSend, loading = false }) {
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-                  if (file) setSelectedFile(file);
+                  if (file) {
+                    setSelectedFile(file);
+                    if (file.type.startsWith("image/")) {
+                      setPreviewUrl(URL.createObjectURL(file));
+                    } else {
+                      setPreviewUrl(null);
+                    }
+                  }
                   e.target.value = "";
                 }}
               />
