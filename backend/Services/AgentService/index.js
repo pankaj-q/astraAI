@@ -11,6 +11,10 @@ const app = express()
 app.use(express.json())
 app.use('/',router)
 
+app.use((err, req, res, next) => {
+   console.log(err)
+})
+
 app.get('/', (req,res) => {
     return res.status(200).json({
         message: "Agent service is running fine"

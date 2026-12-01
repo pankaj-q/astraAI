@@ -4,7 +4,7 @@ import { addMessage } from "../config/memory.js";
 
 
 
-const getAgent = async (req, res) => {
+const getAgent = async (req, res, next) => {
   try {
     const { prompt, conversationId , agent} = req.body;
     const file = req.file
@@ -44,11 +44,7 @@ const getAgent = async (req, res) => {
       artifacts:result.artifacts
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: `internal server error for generating response ${error}`,
-    });
+    next(error)
   }
-};
-
-export default getAgent;
+}
+export default getAgent
