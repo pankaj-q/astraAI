@@ -1,6 +1,7 @@
 import axios from "axios";
 import { graph } from "../graph/graph.js";
 import { addMessage } from "../config/memory.js";
+import { checkAgentLimit } from "../config/agenRateLimit.js";
 
 
 
@@ -8,6 +9,10 @@ const getAgent = async (req, res, next) => {
   try {
     const { prompt, conversationId , agent} = req.body;
     const file = req.file
+
+    const userId = req.headers["x-user-id"];
+    if (userId) await checkAgentLimit(userId, agent);
+
      await addMessage(conversationId, "user", prompt);
    
     console.log("Conversation ID:", conversationId);

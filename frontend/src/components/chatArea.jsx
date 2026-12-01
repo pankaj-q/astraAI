@@ -201,7 +201,9 @@ function ChatArea({ onArtifact }) {
       }
     } catch (err) {
       console.error("Message error:", err);
-      setError(err.message || "Failed to send message. Try again.");
+      const msg =
+        err?.response?.data?.message || err?.message || "Failed to send message. Try again.";
+      setError(msg);
     } finally {
       setLoading(false);
     }

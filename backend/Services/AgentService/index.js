@@ -13,6 +13,13 @@ app.use('/',router)
 
 app.use((err, req, res, next) => {
    console.log(err)
+   const status = err.status || err.statusCode || 500;
+   const data = err.data || {};
+   return res.status(status).json({
+      success: data.success ?? false,
+      message: data.message || err.message || "Internal server error",
+      ...data,
+   });
 })
 
 app.get('/', (req,res) => {
