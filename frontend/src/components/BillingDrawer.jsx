@@ -221,7 +221,7 @@ function BillingDrawer({ open, onClose }) {
             animate={isMobile ? { x: 0 } : { opacity: 1, scale: 1, y: 0 }}
             exit={isMobile ? { x: "100%" } : { opacity: 0, scale: 0.96, y: 8 }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="fixed right-0 top-0 z-50 flex h-screen w-[420px] max-w-[90vw] flex-col border-l border-[#25282D] bg-[#0A0B0E] text-[#F5F5F5] shadow-2xl md:left-1/2 md:top-1/2 md:h-auto md:max-h-[90vh] md:w-[460px] md:max-w-[92vw] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border"
+            className="fixed right-0 top-0 z-50 flex h-screen w-[420px] max-w-[90vw] flex-col border-l border-[#25282D] bg-[#0A0B0E] text-[#F5F5F5] shadow-2xl md:left-1/2 md:top-1/2 md:h-auto md:max-h-[90vh] md:w-[760px] md:max-w-[92vw] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border"
           >
             {/* Header */}
             <div className="flex shrink-0 items-center justify-between border-b border-[#22252A] px-5 py-4">
@@ -317,7 +317,7 @@ function BillingDrawer({ open, onClose }) {
               )}
 
               {/* Plans */}
-              <div className="mt-5 space-y-3">
+              <div className="mt-5 flex flex-col gap-3 md:flex-row">
                 {PLANS.map((plan, index) => {
                   const Icon = plan.icon;
                   const isCurrent = plan.id === currentPlan;
@@ -330,7 +330,7 @@ function BillingDrawer({ open, onClose }) {
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.05 * index, duration: 0.25 }}
-                      className={`relative rounded-2xl border p-4 transition-colors ${
+                       className={`relative rounded-2xl border p-4 transition-colors md:flex-1 min-w-0 cursor-pointer hover:border-[#5B8CFF]/50 hover:bg-[#13161A] hover:shadow-lg hover:shadow-[#5B8CFF]/10 ${
                         isCurrent
                           ? "border-[#5B8CFF]/60 bg-[#5B8CFF]/5"
                           : plan.highlight
