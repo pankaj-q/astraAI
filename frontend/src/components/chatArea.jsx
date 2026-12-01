@@ -93,14 +93,19 @@ function ChatArea({ onArtifact }) {
     };
   }, [selectedConversation?._id, selectedConversation?.id, onArtifact]);
 
-  const handleSendMessage = async (text, agent = "auto") => {
+  const handleSendMessage = async (text, agent = "auto", file = null) => {
     if (!text.trim() || loading) return;
 
     setLoading(true);
     setError(null);
 
     // Show user message immediately on the right
-    const userMessage = { role: "user", content: text };
+    const userMessage = {
+      role: "user",
+      content: file
+        ? `${text || "Analyze this file"}\n📎 ${file.name}`
+        : text,
+    };
     dispatch(addMessage(userMessage));
 
     try {
@@ -143,8 +148,9 @@ function ChatArea({ onArtifact }) {
       const backendAgent = agent === "coding" ? "code" : agent;
       const data = await sendMessage({
         conversationId,
-        prompt: text,
+        prompt: text || "Analyze this file",
         agent: backendAgent,
+        file,
       });
 
       // The artifact panel is for code / pdf / ppt style outputs, not images.

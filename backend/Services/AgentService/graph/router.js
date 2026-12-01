@@ -8,7 +8,7 @@ export const router = async(state) => {
    }
 }
 
-if(state.file.mimetype == "applicatin/pdf"){
+if(state.file.mimetype == "application/pdf"){
    return {
       ...state,
       agent: "pdfRag"

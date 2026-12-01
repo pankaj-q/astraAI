@@ -8,7 +8,9 @@ function InputMessage({ onSend, loading = false }) {
   const [value, setValue] = useState("");
   const[selectedAgent, setSelectedAgent] = useState("auto");
   const [agentMenuOpen, setAgentMenuOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
   const dropdownRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -25,12 +27,13 @@ function InputMessage({ onSend, loading = false }) {
 
     const text = value.trim();
 
-    if (!text || loading) return;
+    if ((!text && !selectedFile) || loading) return;
     console.log("send message", text);
 
     dispatch(setArtifacts([]));
-    onSend(text, selectedAgent);
+    onSend(text || "Analyze this file", selectedAgent, selectedFile);
     setValue("");
+    setSelectedFile(null);
   }
   const agents = [
     {
@@ -93,11 +96,39 @@ function InputMessage({ onSend, loading = false }) {
             className="max-h-40 min-h-14 w-full resize-none bg-transparent px-4 py-4 text-sm leading-6 text-[#E8E9EB] outline-none placeholder:text-[#686D75] disabled:opacity-60"
           />
 
+          {selectedFile && (
+            <div className="flex items-center gap-2 px-4 pb-2">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#30343A] bg-[#1A1C20] px-2.5 py-1 text-xs text-[#A7ABB1]">
+                <Paperclip size={12} />
+                <span className="max-w-[200px] truncate">{selectedFile.name}</span>
+                <button
+                  type="button"
+                  aria-label="Remove attachment"
+                  onClick={() => setSelectedFile(null)}
+                  className="text-[#686D75] hover:text-white"
+                >
+                  ×
+                </button>
+              </span>
+            </div>
+          )}
           <div className="flex items-center justify-between px-3 pb-3">
             <div className="flex items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*,application/pdf"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) setSelectedFile(file);
+                  e.target.value = "";
+                }}
+              />
               <button
                 type="button"
                 aria-label="Attach file"
+                onClick={() => fileInputRef.current?.click()}
                 className="flex h-9 w-9 items-center justify-center rounded-xl text-[#858A93] hover:bg-[#25282E] hover:text-[#E8E9EB]"
               >
                 <Paperclip size={18} strokeWidth={1.8} />

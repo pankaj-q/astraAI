@@ -3,6 +3,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages"
 import {PDFParse} from 'pdf-parse'
 import fs from 'fs'
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
+import { vectorStore } from "../config/vectorDB.js";
 
 
 
@@ -13,7 +14,7 @@ export const pdfAnalyzer = async (state) => {
      const pdf = new PDFParse({
         data: buffer
      })
-     const result = pdf.getText()
+     const result = await pdf.getText()
      const text = result.text
      const splitter = new RecursiveCharacterTextSplitter({
          chunkSize: 1000,

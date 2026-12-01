@@ -1,5 +1,6 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { getModel } from "../config/llmModels.js";
+import fs from "fs/promises";
 export const imageAnalyzer = async (state) => {
   try {
     const llm = getModel("imageRag");
@@ -81,7 +82,7 @@ Your goal is to help users understand what is inside an image and extract the ma
           {
             type: "image_url",
             image_url: {
-              url: `data:${state.file.mimetype}; base64, ${base64Image}`,
+              url: `data:${state.file.mimetype};base64,${base64Image}`,
             },
           },
         ],
@@ -101,6 +102,6 @@ Your goal is to help users understand what is inside an image and extract the ma
     };
   }
   finally {
-    fs.unlink(state.file.path)
+    await fs.unlink(state.file.path).catch(() => {});
   }
 };

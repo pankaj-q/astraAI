@@ -5,5 +5,4 @@ dotenv.config()
 
 export const embeddings = new GoogleGenerativeAIEmbeddings({
   model: "gemini-embedding-001", // 768 dimensions
-  title: "Document title",
 });

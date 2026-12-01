@@ -19,7 +19,7 @@ const codingModel = new ChatGroq({
 });
 
 const geminiModel = new ChatGoogleGenerativeAI({
-  model: "gemini-2.5-pro",
+  model: "gemini-3.8-flash",
   temperature: 0,
   maxRetries: 2,
 });
@@ -47,7 +47,7 @@ export const getModel = (agent) => {
       return geminiModel;
 
     case "pdfRag":
-      return openRouterModel;
+      return groqModel;
     
       default:
       return groqModel;

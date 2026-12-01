@@ -8,23 +8,25 @@ if(!fs.existsSync(uploadDir)){
 }
 const storage = multer.diskStorage({
     destination(req, file, cb){
-        cb(null,uploadDir)
+        cb(null, uploadDir)
     },
-    filename(req, file,cb){
-        cb(`${date.now}-${file.originalName}`)
+    filename(req, file, cb){
+        cb(null, `${Date.now()}-${file.originalname}`)
     }
 })
 const fileFilter = (req, file, cb) => {
-   if(file.minetype == "application/pdf" || 
+   if(file.mimetype === "application/pdf" ||
    file.mimetype.startsWith("image/")) {
     cb(null, true)
-   }else{
+   } else {
      cb(new Error("Only pdf and images are allowed"))
    }
 }
 
 export default multer({
-    storage, fileFilter, limit : {
-        fileSize: 20*1024*1024
-    }
+    storage,
+    fileFilter,
+    limits: {
+        fileSize: 20 * 1024 * 1024,
+    },
 })

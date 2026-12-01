@@ -44,10 +44,10 @@ workflow.addConditionalEdges("router",(state) => {
         return "image";
 
       case "pdfRag":
-        return "pdfRag"
+        return "pdfrag"
 
       case "imageRag":
-        return "imageRag"
+        return "imagerag"
 
       default:
         return "chat"
