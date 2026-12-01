@@ -17,11 +17,11 @@ function Navbar() {
       </div>
 
       {/* Conversation Title */}
-      <div className="ml-3 flex min-w-0 flex-1 items-center gap-2 border-b border-gray-300 dark:border-[#3A3D42] pb-0.5">
+      <div className="ml-3 flex min-w-0 flex-1 items-center gap-2">
         <p className="max-w-[500px] truncate text-[14px] font-medium text-[#5B8CFF]">
           {title}
         </p>
-        <span className="shrink-0 text-[11px] text-gray-500 dark:text-[#858990]">
+        <span className="shrink-0 border-b border-gray-300 pb-0.5 text-[11px] text-gray-500 dark:border-[#3A3D42] dark:text-[#858990]">
           {messages.length}
         </span>
       </div>
