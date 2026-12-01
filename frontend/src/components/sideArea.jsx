@@ -4,11 +4,10 @@ import {
   Coins,
   MessageCircle,
   ChevronsLeft,
-  Plus,
   Sparkles,
-  ChevronRight,
   LogOut,
   Trash2,
+  Star,
 } from "lucide-react";
 
 import { useEffect, useState, useRef } from "react";
@@ -169,8 +168,8 @@ function SideArea({ onOpenBilling }) {
       >
         <div className="flex items-center gap-3">
           {/* Astra Mark */}
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gray-300 dark:border-[#30343A] bg-white dark:bg-[#111316]">
-            <span className="text-[19px] font-medium text-white">✦</span>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5B8CFF] to-[#7C5CFF]">
+            <Star size={20} strokeWidth={2.5} className="text-white" fill="currentColor" />
           </div>
 
           {!collapsed && (
@@ -178,9 +177,6 @@ function SideArea({ onOpenBilling }) {
               <h1 className="text-[18px] font-semibold tracking-[-0.02em]">
                 Astra
               </h1>
-              {/* <p className="mt-0.5 text-[10px] tracking-[0.14em] text-gray-400 dark:text-[#666B73]">
-                INTELLIGENT WORKSPACE
-              </p> */}
             </div>
           )}
         </div>
@@ -192,41 +188,44 @@ function SideArea({ onOpenBilling }) {
       <div className={`${collapsed ? "px-2" : "px-3"}`}>
         {/* New Chat */}
         <button
-          className={`flex h-11 w-full items-center rounded-xl border border-gray-300 dark:border-[#30343A] bg-[#F4F4F4] text-[#090A0C] transition-all duration-200 hover:bg-[#E2E2E2] cursor-pointer ${
-            collapsed ? "justify-center px-0" : "gap-3 px-3.5"
+          onClick={handleConversatoin}
+          className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:text-white ${
+            collapsed ? "justify-center px-0 py-2" : ""
           }`}
           title="New chat"
-          onClick={handleConversatoin}
         >
-          <SquarePen size={17} strokeWidth={2} />
+          <SquarePen size={17} strokeWidth={2} className="shrink-0" />
 
           {!collapsed && (
             <>
-              <span className="text-[13px] font-semibold">New chat</span>
+              <span className="text-[13px] font-medium">New chat</span>
 
-              <span className="ml-auto text-[11px] text-[#777]">⌘ N</span>
+              <span className="ml-auto text-[11px] text-gray-400 dark:text-[#686D75]">⌘ N</span>
             </>
           )}
         </button>
 
+        {/* Thin divider */}
+        {!collapsed && (
+          <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-3.5 my-1" />
+        )}
+
         {/* Search */}
         {!searchOpen && (
         <button
-          className={`mt-2.5 flex h-10 w-full items-center rounded-xl border border-transparent text-gray-500 dark:text-[#858990] transition-all duration-200 hover:border-gray-200 dark:border-[#25282D] hover:bg-gray-100 dark:bg-[#131518] hover:text-white ${
-            collapsed ? "justify-center px-0" : "gap-3 px-3"
+          onClick={() => setSearchOpen(true)}
+          className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left text-gray-500 dark:text-[#858990] transition-colors hover:text-white ${
+            collapsed ? "justify-center px-0 py-2" : ""
           }`}
           title="Search chats"
-          onClick={() => setSearchOpen(true)}
         >
-          <Search size={17} />
+          <Search size={17} className="shrink-0" />
 
           {!collapsed && (
             <>
               <span className="text-[13px]">Search chats</span>
 
-              <span className="ml-auto rounded-md border border-gray-200 dark:border-[#292C31] bg-gray-100 dark:bg-[#15171A] px-1.5 py-0.5 text-[10px] text-gray-400 dark:text-[#676C73]">
-                ⌘ K
-              </span>
+              <span className="ml-auto text-[11px] text-gray-400 dark:text-[#686D75]">⌘ K</span>
             </>
           )}
         </button>
@@ -245,6 +244,11 @@ function SideArea({ onOpenBilling }) {
             autoFocus
           />
         )}
+
+        {/* Thin divider after search when not in search mode */}
+        {!collapsed && !searchOpen && (
+          <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-3.5 my-1" />
+        )}
       </div>
 
       {/* =====================================================
@@ -255,23 +259,18 @@ function SideArea({ onOpenBilling }) {
       >
         {/* RECENT HEADER */}
         {!collapsed && (
-          <div className="mb-2 flex items-center justify-between px-2">
-            <span className="text-[10px] font-semibold tracking-[0.16em] text-gray-400 dark:text-[#656A72]">
-              RECENT
-            </span>
-
-            <button
-              className="flex h-6 w-6 items-center justify-center rounded-md text-gray-400 dark:text-[#666B73] transition hover:bg-gray-100 dark:bg-[#17191C] hover:text-white"
-              title="New conversation"
-              onClick={handleConversatoin}
-            >
-              <Plus size={14} />
-            </button>
-          </div>
+          <>
+            <div className="mb-1 flex items-center justify-between px-2">
+              <span className="text-[10px] font-semibold tracking-[0.16em] text-gray-400 dark:text-[#656A72]">
+                RECENT
+              </span>
+            </div>
+            <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-2" />
+          </>
         )}
 
         {/* CONVERSATION LIST */}
-        <div className="space-y-1">
+        <div className="space-y-0.5">
           {Array.isArray(filteredConversations) && filteredConversations.length > 0 ? (
             filteredConversations.map((conversation) => {
               const conversationId = conversation._id || conversation.id;
@@ -283,67 +282,70 @@ function SideArea({ onOpenBilling }) {
               const title = conversation.title?.trim() || "New chat";
 
               return (
-                <div
-                  key={conversationId}
-                  onClick={() => {
-                    dispatch(setSelectedConversation(conversation));
-                    setMobileOpen(false);
-                  }}
-                  title={title}
-                  role="button"
-                  tabIndex={0}
-                  className={`group relative flex w-[96%] mx-auto cursor-pointer items-center rounded-xl border transition-all duration-200 ${
-                    isSelected
-                      ? "border-gray-300 dark:border-[#3A3D42] bg-gray-200 dark:bg-[#25282D] text-gray-900 dark:text-white"
-                      : "border-transparent hover:border-gray-200 dark:border-[#292C31] hover:bg-gray-100 dark:bg-[#15171A]"
-                  } ${
-                    collapsed
-                      ? "h-11 justify-center px-0"
-                      : "min-h-[58px] gap-3 px-3"
-                  }`}
-                >
-                  {/* Selected indicator */}
-                  {isSelected && !collapsed && (
-                    <span className="absolute left-0 top-3 h-8 w-[2px] rounded-r-full bg-white" />
-                  )}
-
-                  {/* Icon */}
-                  <MessageCircle
-                    size={18}
-                    strokeWidth={1.6}
-                    className={`shrink-0 transition-colors ${
+                <>
+                  <div
+                    key={conversationId}
+                    onClick={() => {
+                      dispatch(setSelectedConversation(conversation));
+                      setMobileOpen(false);
+                    }}
+                    title={title}
+                    role="button"
+                    tabIndex={0}
+                    className={`group relative flex w-[96%] mx-auto cursor-pointer items-center rounded-xl border transition-all duration-200 ${
                       isSelected
-                        ? "text-gray-900 dark:text-white"
-                        : "text-gray-400 dark:text-[#676C73] group-hover:text-gray-900 dark:group-hover:text-white"
+                        ? "border-gray-300 dark:border-[#3A3D42] bg-gray-200 dark:bg-[#25282D] text-gray-900 dark:text-white"
+                        : "border-transparent hover:border-gray-200 dark:border-[#292C31] hover:bg-gray-100 dark:bg-[#15171A]"
+                    } ${
+                      collapsed
+                        ? "h-11 justify-center px-0"
+                        : "min-h-[58px] gap-3 px-3"
                     }`}
-                  />
+                  >
+                    {/* Selected indicator */}
+                    {isSelected && !collapsed && (
+                      <span className="absolute left-0 top-3 h-8 w-[2px] rounded-r-full bg-white" />
+                    )}
 
-                  {/* Title */}
-                  {!collapsed && (
-                    <>
-                      <div className="min-w-0 flex-1 text-left">
-                        <p
-                          className={`break-words text-[13px] transition-colors ${
-                            isSelected
-                              ? "font-medium text-gray-900 dark:text-white"
-                              : "text-gray-600 dark:text-[#A7ABB1] group-hover:text-gray-900 dark:group-hover:text-white"
-                          }`}
+                    {/* Icon */}
+                    <MessageCircle
+                      size={18}
+                      strokeWidth={1.6}
+                      className={`shrink-0 transition-colors ${
+                        isSelected
+                          ? "text-gray-900 dark:text-white"
+                          : "text-gray-400 dark:text-[#676C73] group-hover:text-gray-900 dark:group-hover:text-white"
+                      }`}
+                    />
+
+                    {/* Title */}
+                    {!collapsed && (
+                      <>
+                        <div className="min-w-0 flex-1 text-left">
+                          <p
+                            className={`break-words text-[13px] transition-colors ${
+                              isSelected
+                                ? "font-medium text-gray-900 dark:text-white"
+                                : "text-gray-600 dark:text-[#A7ABB1] group-hover:text-gray-900 dark:group-hover:text-white"
+                            }`}
+                          >
+                            {title}
+                          </p>
+                        </div>
+
+                        {/* Delete button */}
+                        <button
+                          onClick={(e) => handleDeleteConversation(e, conversation)}
+                          title="Delete conversation"
+                          className="shrink-0 text-gray-400 dark:text-[#62676E] opacity-0 transition group-hover:opacity-100 hover:text-red-400"
                         >
-                          {title}
-                        </p>
-                      </div>
-
-                      {/* Delete button */}
-                      <button
-                        onClick={(e) => handleDeleteConversation(e, conversation)}
-                        title="Delete conversation"
-                        className="shrink-0 text-gray-400 dark:text-[#62676E] opacity-0 transition group-hover:opacity-100 hover:text-red-400"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </>
-                  )}
-                </div>
+                          <Trash2 size={16} />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  {!collapsed && <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-3" />}
+                </>
               );
             })
           ) : (
@@ -361,34 +363,24 @@ function SideArea({ onOpenBilling }) {
       </div>
 
       {/* =====================================================
-          UPGRADE CARD
+          UPGRADE TO PRO
       ====================================================== */}
       {!collapsed && (
-        <div className="px-3 pb-3">
-          <button className="group flex w-full items-center gap-3 rounded-xl border border-gray-200 dark:border-[#292C31] bg-gray-50 dark:bg-[#101215] p-3.5 text-left transition-all duration-200 hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#17191C]" onClick={() => onOpenBilling?.()}>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-300 dark:border-[#34373C] bg-gray-100 dark:bg-[#181A1D]">
-              <Sparkles
-                size={16}
-                strokeWidth={1.7}
-                className="text-gray-800 dark:text-[#D7D9DC]"
-              />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-medium text-[#E7E8EA]">
-                Upgrade to Pro
-              </p>
-
-              <p className="mt-0.5 text-[10px] leading-4 text-gray-400 dark:text-[#686D75]">
-                More models and higher limits
-              </p>
-            </div>
-
-            <ChevronRight
-              size={16}
-              className="text-gray-400 dark:text-[#666B72] transition-transform group-hover:translate-x-0.5 group-hover:text-white"
-            />
+        <div className="px-3 py-2">
+          <button
+            onClick={() => onOpenBilling?.()}
+            className="flex w-full items-center gap-2 px-2 py-1.5 text-left transition-colors hover:text-white"
+            title="Upgrade to Pro"
+          >
+            <Sparkles size={16} strokeWidth={2} className="shrink-0 text-[#5B8CFF]" />
+            <span className="text-[13px] font-semibold text-gray-900 dark:text-white">
+              Upgrade to Pro
+            </span>
+            <span className="ml-auto text-[11px] text-gray-400 dark:text-[#686D75]">
+              More models & higher limits
+            </span>
           </button>
+          <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-2 my-1" />
         </div>
       )}
 
