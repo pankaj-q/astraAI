@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { setArtifacts } from "../pages/redux/messageSlice.js";
-import { Send, Paperclip, Mic, Zap, MessageSquare, Code2, FileText, Presentation, ImageIcon, Globe, ChevronDown } from "lucide-react";
+import { Send, Paperclip, Mic, Zap, MessageSquare, Code2, FileText, Presentation, ImageIcon, Globe, ChevronDown, Volume2, VolumeX } from "lucide-react";
+import { playTypingSound, stopTypingSound, setTypingSoundEnabled } from "../utils/typingSound.js";
 
 function InputMessage({ onSend, loading = false }) {
   const dispatch = useDispatch();
@@ -9,6 +10,7 @@ function InputMessage({ onSend, loading = false }) {
   const[selectedAgent, setSelectedAgent] = useState("auto");
   const [agentMenuOpen, setAgentMenuOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [soundOn, setSoundOn] = useState(() => localStorage.getItem("astra:typingSound") !== "off");
   const dropdownRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -35,6 +37,14 @@ function InputMessage({ onSend, loading = false }) {
     setValue("");
     setSelectedFile(null);
   }
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    setTypingSoundEnabled(next);
+    localStorage.setItem("astra:typingSound", next ? "on" : "off");
+    if (!next) stopTypingSound();
+  };
+
   const agents = [
     {
       id: "auto",
@@ -85,11 +95,14 @@ function InputMessage({ onSend, loading = false }) {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={(e) => {
+              playTypingSound(e);
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 e.currentTarget.form?.requestSubmit();
               }
             }}
+            onKeyUp={stopTypingSound}
+            onBlur={stopTypingSound}
             placeholder="ask whatever you want...."
             rows={1}
             disabled={loading}
@@ -182,6 +195,16 @@ function InputMessage({ onSend, loading = false }) {
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label={soundOn ? "Mute typing sound" : "Unmute typing sound"}
+                title={soundOn ? "Mute typing sound" : "Unmute typing sound"}
+                onClick={toggleSound}
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#858A93] hover:bg-[#25282E] hover:text-[#E8E9EB]"
+              >
+                {soundOn ? <Volume2 size={19} strokeWidth={1.8} /> : <VolumeX size={19} strokeWidth={1.8} />}
+              </button>
+
               <button
                 type="button"
                 aria-label="Record Voice"
