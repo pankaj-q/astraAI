@@ -63,6 +63,10 @@ The user wants a website or UI. Build it as ONE complete, self-contained HTML fi
 - Put all CSS in a <style> tag and all JS in a <script> tag inside that same file.
 - No external frameworks, bundlers or CDNs unless the user explicitly asks.
 - Use real, polished content and a modern responsive design — no lorem-ipsum placeholders.
+- **Images: Do NOT use external image URLs (Unsplash, placeholder.com, etc.) — they break in preview.**
+  - Use inline SVG icons, CSS gradients, emoji, or data URIs for decorative images.
+  - If an image is essential, use a reliable inline SVG or a simple CSS-colored div as placeholder.
+  - Never use <img src="https://..."> with external hosts.
 - The file must render correctly on its own in a browser.
 
 Response format (keep it short so the file is never cut off):
@@ -92,7 +96,7 @@ Explain how to run or use the generated code.
 
 - If the user requests a single function, generate only that function.
 - If multiple files are required, clearly separate them using file names as headings.
-- If essential requirements are ambiguous, ask a clarification question instead of making major assumptions.
+- **For web/UI requests: generate the complete code immediately — do not ask clarifying questions unless the request is genuinely impossible to fulfill without them.**
 - If the user provides existing code, preserve its existing architecture and conventions.
 
 ### USER REQUEST
