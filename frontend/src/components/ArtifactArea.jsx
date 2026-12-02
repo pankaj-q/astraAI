@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
+import { oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 const artifactMeta = {
   code: { label: "Code", icon: Code2 },
@@ -129,6 +130,17 @@ function ArtifactArea({ artifact }) {
   const [view, setView] = useState("code");
   const [width, setWidth] = useState(440);
   const [dragging, setDragging] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const checkTheme = () => {
+      setIsDark(document.documentElement.classList.contains("dark"));
+    };
+    checkTheme();
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
 
   const startDrag = useCallback((e) => {
     e.preventDefault();
@@ -270,12 +282,13 @@ function ArtifactArea({ artifact }) {
       <div className="flex-1 overflow-auto">
         <SyntaxHighlighter
           language={artifact.language || "text"}
-          style={vscDarkPlus}
+          style={isDark ? vscDarkPlus : oneLight}
           customStyle={{
             margin: 0,
-            background: "transparent",
+            background: isDark ? "transparent" : "#f8f9fa",
             padding: "1rem",
             fontSize: "0.85rem",
+            borderRadius: "0",
           }}
           showLineNumbers
           wrapLongLines
@@ -300,9 +313,9 @@ function ArtifactArea({ artifact }) {
       return (
         <div className="flex-1 space-y-3 p-4">
           <div className="h-4 w-1/3 animate-pulse rounded bg-gray-200 dark:bg-[#252A32]" />
-          <div className="h-3 w-full animate-pulse rounded bg-[#1E2228]" />
-          <div className="h-3 w-5/6 animate-pulse rounded bg-[#1E2228]" />
-          <div className="h-3 w-2/3 animate-pulse rounded bg-[#1E2228]" />
+          <div className="h-3 w-full animate-pulse rounded bg-gray-200 dark:bg-[#1E2228]" />
+          <div className="h-3 w-5/6 animate-pulse rounded bg-gray-200 dark:bg-[#1E2228]" />
+          <div className="h-3 w-2/3 animate-pulse rounded bg-gray-200 dark:bg-[#1E2228]" />
         </div>
       );
     }
