@@ -135,7 +135,7 @@ function SideArea({ onOpenBilling }) {
       <button
         onClick={() => setMobileOpen(true)}
         aria-label="Open sidebar"
-        className="fixed left-3 top-3 z-40 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#111316] text-gray-500 dark:text-[#8B8F96] transition-colors hover:text-white md:hidden"
+        className="fixed left-3 top-3 z-40 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#111316] text-gray-500 dark:text-[#8B8F96] transition-colors hover:text-gray-900 dark:hover:text-white md:hidden"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <line x1="3" y1="6" x2="21" y2="6" />
@@ -173,7 +173,7 @@ function SideArea({ onOpenBilling }) {
       {!collapsed && (
         <button
           onClick={() => setCollapsed(true)}
-          className="absolute right-3 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#12152A] text-gray-500 dark:text-[#8B8F96] transition-all duration-200 hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#1A1D23] hover:text-white"
+          className="absolute right-3 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#12152A] text-gray-500 dark:text-[#8B8F96] transition-all duration-200 hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#1A1D23] hover:text-gray-900 dark:hover:text-white"
           title="Collapse sidebar"
           aria-label="Collapse sidebar"
         >
@@ -475,7 +475,7 @@ function SideArea({ onOpenBilling }) {
                   e.stopPropagation();
                   setAccountMenuOpen(!accountMenuOpen);
                 }}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 dark:text-[#666B73] transition-colors hover:bg-gray-100 dark:bg-[#1A1C20] hover:text-white"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 dark:text-[#666B73] transition-colors hover:bg-gray-100 dark:bg-[#1A1C20] hover:text-gray-900 dark:hover:text-white"
                 aria-label="Account options"
               >
                 <MoreHorizontal size={17} />

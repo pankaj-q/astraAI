@@ -365,7 +365,7 @@ function ArtifactArea({ artifact, onCollapsedChange }) {
               rel="noreferrer"
               aria-label="Open PDF in a new tab"
               title="Open in new tab"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#252A32] text-gray-600 dark:text-[#A7ABB1] transition-colors hover:border-gray-300 dark:border-[#3A3D42] hover:text-white"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#252A32] text-gray-600 dark:text-[#A7ABB1] transition-colors hover:border-gray-300 dark:border-[#3A3D42] hover:text-gray-900 dark:hover:text-white"
             >
               <ExternalLink size={14} strokeWidth={2} />
             </a>
@@ -470,7 +470,7 @@ function ArtifactArea({ artifact, onCollapsedChange }) {
         <button
           onClick={() => setCollapsed(false)}
           aria-label="Open artifact panel"
-          className="fixed bottom-4 right-4 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-[#252A32] bg-white dark:bg-[#14171C] text-gray-600 dark:text-[#A7ABB1] shadow-lg transition-colors hover:text-white md:hidden"
+          className="fixed bottom-4 right-4 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-[#252A32] bg-white dark:bg-[#14171C] text-gray-600 dark:text-[#A7ABB1] shadow-lg transition-colors hover:text-gray-900 dark:hover:text-white md:hidden"
         >
           <ChevronsLeft size={20} />
         </button>
@@ -493,14 +493,14 @@ function ArtifactArea({ artifact, onCollapsedChange }) {
             onClick={() => setCollapsed(false)}
             aria-label="Open artifact panel"
             title="Open artifact panel"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#252A32] bg-white dark:bg-[#111316] text-gray-600 dark:text-[#A7ABB1] transition-colors hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#191D24] hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#252A32] bg-white dark:bg-[#111316] text-gray-600 dark:text-[#A7ABB1] transition-colors hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#191D24] hover:text-gray-900 dark:hover:text-white"
           >
             <ChevronsLeft size={18} />
           </button>
           <button
             onClick={() => setCollapsed(false)}
             title={artifact.title || "Artifact"}
-            className="flex min-h-0 flex-1 items-center justify-center overflow-hidden hover:text-white"
+            className="flex min-h-0 flex-1 items-center justify-center overflow-hidden hover:text-gray-900 dark:hover:text-white"
           >
             <span className="max-h-[70vh] overflow-hidden text-ellipsis whitespace-nowrap text-xs font-medium text-gray-600 dark:text-[#A7ABB1] [writing-mode:vertical-rl] rotate-180">
               {artifact.title || "Artifact"}
@@ -534,7 +534,7 @@ function ArtifactArea({ artifact, onCollapsedChange }) {
                   onClick={handleCopy}
                   aria-label="Copy artifact"
                   title={copied ? "Copied!" : "Copy"}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-600 dark:text-[#A7ABB1] transition-colors hover:bg-gray-100 dark:bg-[#191D24] hover:text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-600 dark:text-[#A7ABB1] transition-colors hover:bg-gray-100 dark:bg-[#191D24] hover:text-gray-900 dark:hover:text-white"
                 >
                   {copied ? (
                     <span className="text-[11px] font-medium text-[#22C55E]">Copied</span>
@@ -547,7 +547,7 @@ function ArtifactArea({ artifact, onCollapsedChange }) {
                 onClick={handleDownload}
                 aria-label="Download artifact"
                 title="Download"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-600 dark:text-[#A7ABB1] transition-colors hover:bg-gray-100 dark:bg-[#191D24] hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-600 dark:text-[#A7ABB1] transition-colors hover:bg-gray-100 dark:bg-[#191D24] hover:text-gray-900 dark:hover:text-white"
               >
                 <Download size={16} strokeWidth={2} />
               </button>
@@ -555,7 +555,7 @@ function ArtifactArea({ artifact, onCollapsedChange }) {
                 onClick={() => setCollapsed(true)}
                 aria-label="Collapse artifact panel"
                 title="Collapse"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#252A32] bg-white dark:bg-[#14171C] text-gray-600 dark:text-[#A7ABB1] transition-colors hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#191D24] hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#252A32] bg-white dark:bg-[#14171C] text-gray-600 dark:text-[#A7ABB1] transition-colors hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#191D24] hover:text-gray-900 dark:hover:text-white"
               >
                 <ChevronsRight size={18} />
               </button>
@@ -573,7 +573,7 @@ function ArtifactArea({ artifact, onCollapsedChange }) {
                 className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   activeView === "code"
                     ? "bg-gray-100 dark:bg-[#191D24] text-gray-900 dark:text-[#F3F4F6]"
-                    : "text-gray-600 dark:text-[#A7ABB1] hover:text-white"
+                    : "text-gray-600 dark:text-[#A7ABB1] hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
                 <Code2 size={14} strokeWidth={2} />
@@ -585,7 +585,7 @@ function ArtifactArea({ artifact, onCollapsedChange }) {
                   className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
                     activeView === "preview"
                       ? "bg-gray-100 dark:bg-[#191D24] text-gray-900 dark:text-[#F3F4F6]"
-                      : "text-gray-600 dark:text-[#A7ABB1] hover:text-white"
+                      : "text-gray-600 dark:text-[#A7ABB1] hover:text-gray-900 dark:hover:text-white"
                   }`}
                 >
                   <Eye size={14} strokeWidth={2} />
