@@ -12,6 +12,7 @@ import {
 
 import { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import api from "../utils/axios.js";
 import { getConversations } from "../features/getCoversations.js";
 import { deleteConversation } from "../features/deleteConversation.js";
 import {
@@ -30,11 +31,17 @@ function SideArea({ onOpenBilling }) {
   const accountMenuRef = useRef(null);
   const touchStartX = useRef(null);
   const drawerTouchStartX = useRef(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const { conversations, selectedConversation } = useSelector(
     (state) => state.conversations,
   );
 
-  const filteredConversations = conversations || [];
+  const filteredConversations = (conversations || []).filter((conversation) =>
+    (conversation.title || "")
+      .toLowerCase()
+      .includes(searchQuery.trim().toLowerCase())
+  );
   const { userData } = useSelector((state) => state.user);
 
   useEffect(() => {
@@ -224,23 +231,61 @@ function SideArea({ onOpenBilling }) {
         </button>
 
         {/* Search */}
-        <button
-          onClick={() => {}}
-          className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left rounded-xl transition-colors hover:bg-gray-100 dark:hover:bg-[#1E2024] ${
-            collapsed ? "justify-center px-0 py-2" : ""
-          }`}
-          title="Search chats"
-        >
-          <Search size={17} strokeWidth={2} className="shrink-0 text-gray-500 dark:text-[#858990]" />
+        {!searchOpen ? (
+          <button
+            onClick={() => setSearchOpen(true)}
+            className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left rounded-xl transition-colors hover:bg-gray-100 dark:hover:bg-[#1E2024] ${
+              collapsed ? "justify-center px-0 py-2" : ""
+            }`}
+            title="Search chats"
+          >
+            <Search size={17} strokeWidth={2} className="shrink-0 text-gray-500 dark:text-[#858990]" />
 
-          {!collapsed && (
-            <>
-              <span className="text-[13px] text-gray-700 dark:text-[#D1D5DB]">Search chats</span>
+            {!collapsed && (
+              <>
+                <span className="text-[13px] text-gray-700 dark:text-[#D1D5DB]">Search chats</span>
 
-              <span className="ml-auto text-[11px] text-gray-400 dark:text-[#686D75]">⌘ K</span>
-            </>
-          )}
-        </button>
+                <span className="ml-auto text-[11px] text-gray-400 dark:text-[#686D75]">⌘ K</span>
+              </>
+            )}
+          </button>
+        ) : (
+          <div className="relative px-1 pb-1">
+            <Search
+              size={15}
+              strokeWidth={2}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-[#686D75]"
+            />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setSearchQuery("");
+                  setSearchOpen(false);
+                }
+              }}
+              onBlur={() => {
+                if (!searchQuery.trim()) setSearchOpen(false);
+              }}
+              placeholder="Search chats..."
+              autoFocus
+              className="w-full rounded-xl border border-gray-300 dark:border-[#30343A] bg-white dark:bg-[#111316] py-2 pl-9 pr-8 text-[13px] text-gray-900 dark:text-[#E8E9EB] outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] placeholder:text-gray-400 dark:placeholder:text-[#686D75]"
+            />
+            <button
+              type="button"
+              aria-label="Close search"
+              onClick={() => {
+                setSearchQuery("");
+                setSearchOpen(false);
+              }}
+              className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-gray-400 hover:text-gray-700 dark:hover:text-white"
+            >
+              ×
+            </button>
+          </div>
+        )}
       </div>
 
       {/* =====================================================
@@ -253,7 +298,9 @@ function SideArea({ onOpenBilling }) {
         <div className="space-y-4">
           {sortedKeys.length === 0 ? (
             /* No conversations */
-            <div className="px-2 py-8 text-center" />
+            <p className={`px-2 py-8 text-center text-[12px] text-gray-400 dark:text-[#686D75] ${collapsed ? "hidden" : ""}`}>
+              {searchQuery.trim() ? "No chats found" : ""}
+            </p>
           ) : (
             sortedKeys.map((groupKey) => (
               <div key={groupKey} className="space-y-1">
@@ -341,13 +388,15 @@ function SideArea({ onOpenBilling }) {
       {/* =====================================================
           ACCOUNT FOOTER (merged: upgrade + credits + user)
       ====================================================== */}
-      <div className={`border-t border-gray-200 dark:border-[#22252A] ${collapsed ? "p-2" : "p-3"} relative`}>
+      <div
+        ref={accountMenuRef}
+        className={`border-t border-gray-200 dark:border-[#22252A] ${collapsed ? "p-2" : "p-3"} relative`}
+      >
         <div
           className={`group flex w-full items-center rounded-[var(--r-row)] transition-colors duration-150 ${
             collapsed ? "justify-center p-2" : "gap-3 px-2.5 py-2"
           }`}
           title="Account settings"
-          ref={accountMenuRef}
         >
           {/* Avatar */}
           <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-300 dark:border-[#34383E] bg-gradient-to-br from-[#2563EB] to-[#3B82F6] text-[13px] font-medium text-white">
@@ -455,13 +504,11 @@ function SideArea({ onOpenBilling }) {
                 e.preventDefault();
                 e.stopPropagation();
                 try {
-                  await fetch("http://localhost:8000/api/auth/logout", {
-                    method: "GET",
-                    credentials: "include",
-                  });
-                  window.location.replace("/login");
+                  await api.get("/api/auth/logout");
                 } catch (error) {
                   console.error("Logout failed:", error);
+                } finally {
+                  window.location.replace("/login");
                 }
               }}
               className="flex items-center gap-3 px-3 py-2.5 text-left text-red-500 hover:bg-gray-100 dark:hover:bg-[#1E2024]"

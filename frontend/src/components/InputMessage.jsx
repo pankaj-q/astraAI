@@ -138,7 +138,7 @@ function InputMessage({ onSend, loading = false }) {
                   ? { backgroundColor: "#2563EB", color: "white", cursor: "pointer", opacity: 1 }
                   : { backgroundColor: "#F3F4F6", color: "#9CA3AF", cursor: "not-allowed" }
                 }
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ease-out"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ease-out mb-1.5"
               >
                 <Send size={18} strokeWidth={2} />
               </button>

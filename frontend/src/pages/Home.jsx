@@ -47,8 +47,8 @@ function Home() {
       
       {/* Main content area - full width, relative for artifact positioning */}
       <main className="flex-1 flex flex-col relative">
-        {/* Chat area - centered content max 720px */}
-        <div className="flex-1 flex flex-col max-w-[720px] mx-auto w-full overflow-hidden">
+        {/* Chat area - full width */}
+        <div className="flex-1 flex flex-col w-full min-w-0 overflow-hidden">
           <ChatArea onArtifact={setArtifact} />
         </div>
         

@@ -91,7 +91,7 @@ function MessageList({ loading = false, onSendStarter }) {
           </div>
         </div>
       ) : (
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-8 sm:px-6">
+        <div className="flex w-full flex-col gap-4 px-4 py-8 sm:px-6">
           {messages.map((msg, index) => (
             <div key={msg._id || index}>
               <MessageBubble message={msg} />

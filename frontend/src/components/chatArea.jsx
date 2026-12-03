@@ -224,7 +224,7 @@ function ChatArea({ onArtifact }) {
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto relative">
         {error && (
-          <div className="mx-auto w-full max-w-4xl px-4 py-4 text-center">
+          <div className="w-full px-4 py-4 text-center">
             <p className="text-sm text-[#F87171]">{error}</p>
           </div>
         )}
