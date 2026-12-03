@@ -168,44 +168,50 @@ function SideArea({ onOpenBilling }) {
         } ${collapsed ? "w-[72px]" : "w-[280px]"}`}
       >
       {/* =====================================================
-          COLLAPSE BUTTON
+          COLLAPSE BUTTON (expanded only — collapsed rail uses the logo)
       ====================================================== */}
-      <button
-        onClick={() => setCollapsed(!collapsed)}
-        className="absolute right-3 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#12152A] text-gray-500 dark:text-[#8B8F96] transition-all duration-200 hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#1A1D23] hover:text-white"
-        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-      >
-        <ChevronsLeft
-          size={18}
-          className={`transition-transform duration-300 ${
-            collapsed ? "rotate-180" : ""
-          }`}
-        />
-      </button>
+      {!collapsed && (
+        <button
+          onClick={() => setCollapsed(true)}
+          className="absolute right-3 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#12152A] text-gray-500 dark:text-[#8B8F96] transition-all duration-200 hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#1A1D23] hover:text-white"
+          title="Collapse sidebar"
+          aria-label="Collapse sidebar"
+        >
+          <ChevronsLeft size={18} className="transition-transform duration-300" />
+        </button>
+      )}
 
       {/* =====================================================
           LOGO
       ====================================================== */}
-      <div
-        className={`flex h-[72px] shrink-0 items-center ${
-          collapsed ? "justify-center px-0" : "px-4"
-        }`}
-      >
-        <div className="flex items-center gap-3">
+      {collapsed ? (
+        <button
+          onClick={() => setCollapsed(false)}
+          title="Expand sidebar"
+          aria-label="Expand sidebar"
+          className="flex h-[72px] w-full shrink-0 items-center justify-center transition-colors hover:bg-gray-100 dark:hover:bg-[#141826]"
+        >
           {/* Astra Mark */}
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#3B82F6]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#3B82F6]">
             <Star size={20} strokeWidth={2.5} className="text-white" fill="currentColor" />
-          </div>
+          </span>
+        </button>
+      ) : (
+        <div className="flex h-[72px] shrink-0 items-center px-4">
+          <div className="flex items-center gap-3">
+            {/* Astra Mark */}
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#3B82F6]">
+              <Star size={20} strokeWidth={2.5} className="text-white" fill="currentColor" />
+            </div>
 
-          {!collapsed && (
             <div className="overflow-hidden">
               <h1 className="text-[18px] font-semibold tracking-[-0.02em] text-gray-900 dark:text-white">
                 Astra
               </h1>
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* =====================================================
           NEW CHAT + SEARCH
