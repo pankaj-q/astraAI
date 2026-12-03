@@ -2,15 +2,25 @@ FROM node:24-bookworm-slim
 
 WORKDIR /app
 
-COPY API_Gateway/package*.json ./API_Gateway/
+# Copy backend package files
+COPY package*.json ./
 
-WORKDIR /app/API_Gateway
-
+# Install backend dependencies
 RUN npm ci
 
-COPY API_Gateway/ .
+# Copy API Gateway package files
+COPY API_Gateway/package*.json ./API_Gateway/
 
-COPY Shared ./shared
+# Install API Gateway dependencies
+RUN npm ci --prefix API_Gateway
+
+# Copy API Gateway source code
+COPY API_Gateway/ ./API_Gateway/
+
+# Copy Shared Redis
+COPY Shared/ ./Shared/
+
+WORKDIR /app/API_Gateway
 
 EXPOSE 8000
 
