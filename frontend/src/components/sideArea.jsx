@@ -1,13 +1,13 @@
 import {
   Search,
   SquarePen,
-  Coins,
   MessageCircle,
   ChevronsLeft,
   Sparkles,
   LogOut,
   Trash2,
   Star,
+  MoreHorizontal,
 } from "lucide-react";
 
 import { useEffect, useState, useRef } from "react";
@@ -19,21 +19,23 @@ import {
   setSelectedConversation,
   removeConversation,
 } from "../pages/redux/conversationSlice.js";
+import { groupConversationsByDate } from "../utils/formatDate.js";
 
 
 function SideArea({ onOpenBilling }) {
   const dispatch = useDispatch();
-//   const [imageError, setImageError] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef(null);
   const touchStartX = useRef(null);
   const drawerTouchStartX = useRef(null);
-   const { conversations, selectedConversation } = useSelector(
-     (state) => state.conversations,
-   );
+  const { conversations, selectedConversation } = useSelector(
+    (state) => state.conversations,
+  );
 
   const filteredConversations = conversations || [];
-  const {userData} = useSelector((state) => state.user);
+  const { userData } = useSelector((state) => state.user);
 
   useEffect(() => {
     if (mobileOpen) return;
@@ -70,18 +72,28 @@ function SideArea({ onOpenBilling }) {
       try {
         const data = await getConversations();
         dispatch(setConversation(data.conversations || []));
-       } catch (error) {
+      } catch (error) {
         console.error("Failed to load conversations:", error);
       }
     };
-
     getConv();
   }, [userData?._id]);
 
-  const handleConversatoin = () => {
+  // Close account menu on outside click
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleConversation = () => {
     dispatch(setSelectedConversation(null));
     setMobileOpen(false);
-  }
+  };
 
   const handleDeleteConversation = async (e, conversation) => {
     e.preventDefault();
@@ -97,6 +109,18 @@ function SideArea({ onOpenBilling }) {
       console.error("failed to delete conversation", error);
     }
   };
+
+  const groupedConversations = groupConversationsByDate(filteredConversations);
+  const groupOrder = ["Today", "Yesterday"];
+  const weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const otherKeys = Object.keys(groupedConversations).filter(
+    k => !groupOrder.includes(k) && !weekDays.includes(k)
+  );
+  const sortedKeys = [
+    ...groupOrder.filter(k => groupedConversations[k]),
+    ...weekDays.filter(k => groupedConversations[k]),
+    ...otherKeys.sort((a, b) => new Date(b) - new Date(a))
+  ];
 
   return (
     <>
@@ -132,7 +156,7 @@ function SideArea({ onOpenBilling }) {
           if (t && drawerTouchStartX.current - t.clientX > 60) setMobileOpen(false);
           drawerTouchStartX.current = null;
         }}
-        className={`group/sidebar flex h-screen shrink-0 flex-col overflow-hidden border-r border-gray-200 dark:border-[#24272C] bg-white dark:bg-[#090A0C] text-gray-900 dark:text-[#F5F5F5] transition-all duration-300 ease-in-out fixed md:relative z-40 md:translate-x-0 ${
+        className={`group/sidebar flex h-screen shrink-0 flex-col overflow-hidden border-r border-gray-200 dark:border-[#24272C] bg-white dark:bg-[#0B0D17] text-gray-900 dark:text-[#ECEEF8] transition-all duration-300 ease-in-out fixed md:relative z-40 md:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } ${collapsed ? "w-[72px]" : "w-[280px]"}`}
       >
@@ -141,7 +165,7 @@ function SideArea({ onOpenBilling }) {
       ====================================================== */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="absolute right-3 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#111316] text-gray-500 dark:text-[#8B8F96] transition-all duration-200 hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#191B1F] hover:text-white"
+        className="absolute right-3 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-[#25282D] bg-white dark:bg-[#12152A] text-gray-500 dark:text-[#8B8F96] transition-all duration-200 hover:border-gray-300 dark:border-[#3A3D42] hover:bg-gray-100 dark:bg-[#1A1D23] hover:text-white"
         title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       >
         <ChevronsLeft
@@ -156,19 +180,19 @@ function SideArea({ onOpenBilling }) {
           LOGO
       ====================================================== */}
       <div
-        className={`flex h-[76px] shrink-0 items-center ${
-          collapsed ? "justify-center px-0" : "px-5"
+        className={`flex h-[72px] shrink-0 items-center ${
+          collapsed ? "justify-center px-0" : "px-4"
         }`}
       >
         <div className="flex items-center gap-3">
           {/* Astra Mark */}
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5B8CFF] to-[#7C5CFF]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#3B82F6]">
             <Star size={20} strokeWidth={2.5} className="text-white" fill="currentColor" />
           </div>
 
           {!collapsed && (
             <div className="overflow-hidden">
-              <h1 className="text-[18px] font-semibold tracking-[-0.02em]">
+              <h1 className="text-[18px] font-semibold tracking-[-0.02em] text-gray-900 dark:text-white">
                 Astra
               </h1>
             </div>
@@ -182,13 +206,13 @@ function SideArea({ onOpenBilling }) {
       <div className={`${collapsed ? "px-2" : "px-3"}`}>
         {/* New Chat */}
         <button
-          onClick={handleConversatoin}
+          onClick={handleConversation}
           className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left rounded-xl transition-colors hover:bg-gray-100 dark:hover:bg-[#1E2024] ${
             collapsed ? "justify-center px-0 py-2" : ""
           }`}
           title="New chat"
         >
-          <SquarePen size={17} strokeWidth={2} className="shrink-0 text-gray-600 dark:text-[#A7ABB1]" />
+          <SquarePen size={17} strokeWidth={2} className="shrink-0 text-gray-600 dark:text-[#9AA0B8]" />
 
           {!collapsed && (
             <>
@@ -198,11 +222,6 @@ function SideArea({ onOpenBilling }) {
             </>
           )}
         </button>
-
-        {/* Thin divider */}
-        {!collapsed && (
-          <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-3.5 my-1" />
-        )}
 
         {/* Search */}
         <button
@@ -222,151 +241,116 @@ function SideArea({ onOpenBilling }) {
             </>
           )}
         </button>
-
-        {/* Thin divider */}
-        {!collapsed && (
-          <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-3.5 my-1" />
-        )}
       </div>
 
       {/* =====================================================
     CONVERSATIONS
 ===================================================== */}
       <div
-        className={`mt-7 flex-1 overflow-y-auto ${collapsed ? "px-2" : "px-3"}`}
+        className={`mt-6 flex-1 overflow-y-auto ${collapsed ? "px-2" : "px-3"}`}
       >
-        {/* RECENT HEADER */}
-        {!collapsed && (
-          <div className="mb-1 flex items-center px-2">
-            <span className="text-[10px] font-semibold tracking-[0.16em] text-gray-400 dark:text-[#656A72] border-b border-gray-200 dark:border-[#24272C] pb-1">
-              RECENT
-            </span>
-          </div>
-        )}
-
-        {/* CONVERSATION LIST */}
-        <div className="space-y-0.5">
-          {Array.isArray(filteredConversations) && filteredConversations.length > 0 ? (
-            filteredConversations.map((conversation) => {
-              const conversationId = conversation._id || conversation.id;
-
-              const isSelected =
-                (selectedConversation?._id || selectedConversation?.id) ===
-                conversationId;
-
-              const title = conversation.title?.trim() || "New chat";
-
-              return (
-                <>
-                  <div
-                    key={conversationId}
-                    onClick={() => {
-                      dispatch(setSelectedConversation(conversation));
-                      setMobileOpen(false);
-                    }}
-                    title={title}
-                    role="button"
-                    tabIndex={0}
-                    className={`group relative flex w-[96%] mx-auto cursor-pointer items-center rounded-xl border transition-all duration-200 ${
-                      isSelected
-                        ? "border-gray-300 dark:border-[#3A3D42] bg-gray-200 dark:bg-[#25282D] text-gray-900 dark:text-white"
-                        : "border-transparent hover:border-gray-200 dark:border-[#292C31] hover:bg-gray-100 dark:bg-[#15171A]"
-                    } ${
-                      collapsed
-                        ? "h-11 justify-center px-0"
-                        : "min-h-[58px] gap-3 px-3"
-                    }`}
-                  >
-                    {/* Selected indicator */}
-                    {isSelected && !collapsed && (
-                      <span className="absolute left-0 top-3 h-8 w-[2px] rounded-r-full bg-white" />
-                    )}
-
-                    {/* Icon */}
-                    <MessageCircle
-                      size={18}
-                      strokeWidth={1.6}
-                      className={`shrink-0 transition-colors ${
-                        isSelected
-                          ? "text-gray-900 dark:text-white"
-                          : "text-gray-400 dark:text-[#676C73] group-hover:text-gray-900 dark:group-hover:text-white"
-                      }`}
-                    />
-
-                    {/* Title */}
-                    {!collapsed && (
-                      <>
-                        <div className="min-w-0 flex-1 text-left">
-                          <p
-                            className={`break-words text-[13px] transition-colors ${
-                              isSelected
-                                ? "font-medium text-gray-900 dark:text-white"
-                                : "text-gray-600 dark:text-[#A7ABB1] group-hover:text-gray-900 dark:group-hover:text-white"
-                            }`}
-                          >
-                            {title}
-                          </p>
-                        </div>
-
-                        {/* Delete button */}
-                        <button
-                          onClick={(e) => handleDeleteConversation(e, conversation)}
-                          title="Delete conversation"
-                          className="shrink-0 text-gray-400 dark:text-[#62676E] opacity-0 transition group-hover:opacity-100 hover:text-red-400"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                  {!collapsed && <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-3" />}
-                </>
-              );
-            })
-          ) : (
+        {/* CONVERSATION LIST - grouped by date */}
+        <div className="space-y-4">
+          {sortedKeys.length === 0 ? (
             /* No conversations */
-            <div className="px-2 py-6 text-center" />
+            <div className="px-2 py-8 text-center" />
+          ) : (
+            sortedKeys.map((groupKey) => (
+              <div key={groupKey} className="space-y-1">
+                <div className="px-2 py-1">
+                  <span className="text-[10px] font-semibold tracking-[0.1em] text-gray-400 dark:text-[#656A72] uppercase">
+                    {groupKey}
+                  </span>
+                </div>
+                <div className="space-y-0.5">
+                  {groupedConversations[groupKey].map((conversation) => {
+                    const conversationId = conversation._id || conversation.id;
+                    const isSelected =
+                      (selectedConversation?._id || selectedConversation?.id) ===
+                      conversationId;
+
+                    const title = conversation.title?.trim() || "New chat";
+
+                    return (
+                      <div
+                        key={conversationId}
+                        onClick={() => {
+                          dispatch(setSelectedConversation(conversation));
+                          setMobileOpen(false);
+                        }}
+                        title={title}
+                        role="button"
+                        tabIndex={0}
+                        className={`group relative flex w-full cursor-pointer items-center rounded-[var(--r-row)] transition-all duration-150 ease-out ${
+                          isSelected
+                            ? "bg-[#2563EB] text-white"
+                            : "hover:bg-gray-100 dark:hover:bg-[#1E2024] text-gray-700 dark:text-[#D1D5DB]"
+                        } ${collapsed ? "h-10 justify-center px-0" : "h-10 gap-3 px-3"}`}
+                      >
+                        {/* Selected indicator */}
+                        {isSelected && !collapsed && (
+                          <span className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-[2px] rounded-r-full bg-white" />
+                        )}
+
+                        {/* Icon */}
+                        <MessageCircle
+                          size={17}
+                          strokeWidth={1.6}
+                          className={`shrink-0 transition-colors ${
+                            isSelected
+                              ? "text-white"
+                              : "text-gray-400 dark:text-[#676C73] group-hover:text-gray-900 dark:group-hover:text-white"
+                          }`}
+                        />
+
+                        {/* Title */}
+                        {!collapsed && (
+                          <>
+                            <div className="min-w-0 flex-1 text-left">
+                              <p
+                                className={`truncate text-[13px] transition-colors ${
+                                  isSelected
+                                    ? "font-medium text-white"
+                                    : "font-medium text-gray-900 dark:text-white group-hover:text-gray-900 dark:group-hover:text-white"
+                                }`}
+                              >
+                                {title}
+                              </p>
+                            </div>
+
+                            {/* Delete button */}
+                            <button
+                              onClick={(e) => handleDeleteConversation(e, conversation)}
+                              title="Delete conversation"
+                              className="shrink-0 opacity-0 transition group-hover:opacity-100 hover:text-red-400"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))
           )}
         </div>
       </div>
 
       {/* =====================================================
-          UPGRADE TO PRO
+          ACCOUNT FOOTER (merged: upgrade + credits + user)
       ====================================================== */}
-      {!collapsed && (
-        <div className="px-3 py-2">
-          <button
-            onClick={() => onOpenBilling?.()}
-            className="flex w-full items-start gap-2 px-2 py-1.5 text-left rounded-xl transition-colors hover:bg-gray-100 dark:hover:bg-[#1E2024]"
-            title="Upgrade to Pro"
-          >
-            <Sparkles size={16} strokeWidth={2} className="shrink-0 mt-0.5 text-[#5B8CFF]" />
-            <div className="flex flex-col min-w-0">
-              <span className="text-[13px] font-semibold text-gray-900 dark:text-white">
-                Upgrade to Pro
-              </span>
-              <span className="text-[11px] text-gray-500 dark:text-[#9AA0A6]">
-                More models & higher limits
-              </span>
-            </div>
-          </button>
-          <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-2 my-1" />
-        </div>
-      )}
-
-      {/* =====================================================
-          ACCOUNT
-      ====================================================== */}
-      {/* Account Section */}
-      <div className={`border-t border-gray-200 dark:border-[#22252A] ${collapsed ? "p-2" : "p-3"}`}>
+      <div className={`border-t border-gray-200 dark:border-[#22252A] ${collapsed ? "p-2" : "p-3"} relative`}>
         <div
-          className={`group flex w-full items-center rounded-xl transition-all duration-200 hover:bg-gray-100 dark:bg-[#15171A] ${
-            collapsed ? "justify-center p-2" : "gap-3 px-2.5 py-2.5"
+          className={`group flex w-full items-center rounded-[var(--r-row)] transition-colors duration-150 ${
+            collapsed ? "justify-center p-2" : "gap-3 px-2.5 py-2"
           }`}
           title="Account settings"
+          ref={accountMenuRef}
         >
           {/* Avatar */}
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-300 dark:border-[#34383E] bg-gray-200 dark:bg-[#202329] text-[13px] font-medium text-white">
+          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-300 dark:border-[#34383E] bg-gradient-to-br from-[#2563EB] to-[#3B82F6] text-[13px] font-medium text-white">
           {userData?.avatar ? (
               <img
                 src={userData.avatar}
@@ -374,11 +358,8 @@ function SideArea({ onOpenBilling }) {
                 className="h-full w-full object-cover"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
-
                   const fallback = e.currentTarget.nextElementSibling;
-                  if (fallback) {
-                    fallback.style.display = "flex";
-                  }
+                  if (fallback) fallback.style.display = "flex";
                 }}
               />
             ) : (
@@ -398,63 +379,99 @@ function SideArea({ onOpenBilling }) {
               </span>
             )}
 
-            {/* Online */}
-            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#090A0C] bg-[#A8ADB5]" />
+            {/* Online indicator - small green dot */}
+            <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full border-2 border-white bg-[#22C55E]" />
           </div>
 
           {!collapsed && (
             <>
               {/* User Details */}
               <div className="min-w-0 flex-1 text-left">
-                <p className="truncate text-[13px] font-medium text-gray-900 dark:text-[#E8E9EB]">
+                <p className="truncate text-[13px] font-medium text-gray-900 dark:text-white">
                   {userData?.name || userData?.username || "User"}
                 </p>
 
-                <p className="mt-0.5 text-[10px] text-gray-400 dark:text-[#686D75]">
-                  {userData?.plan ? userData.plan : "Free"} plan
-                  {userData?.credits != null
-                    ? ` · ${userData.credits}/${userData.totalCredits ?? userData.credits} credits`
-                    : ""}
-                </p>
+                <div className="mt-1.5 flex items-center gap-2">
+                  {/* Plan chip */}
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-100 dark:bg-[#1E2024] text-gray-600 dark:text-[#9AA0B8]">
+                    {userData?.plan ? userData.plan : "Free"}
+                  </span>
+
+                  {/* Credits bar */}
+                  <div className="flex-1 min-w-0 h-1.5 rounded-full bg-gray-200 dark:bg-[#1E2024] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#2563EB] dark:bg-[#3B82F6] transition-all duration-300 ease-out"
+                      style={{
+                        width: `${Math.min(100, (userData?.credits || 0) / (userData?.totalCredits || 100) * 100)}%`
+                      }}
+                    />
+                  </div>
+
+                  <span className="tabular-nums text-[10px] font-medium text-gray-500 dark:text-[#686D75] w-[3.5rem] text-right">
+                    {userData?.credits ?? 0}
+                  </span>
+                </div>
               </div>
 
-              {/* Coins */}
+              {/* More menu button */}
               <button
-                type="button"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  onOpenBilling?.();
+                  setAccountMenuOpen(!accountMenuOpen);
                 }}
-                title="Billing & plans"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-gray-400 dark:text-[#666B73] transition-all duration-200 hover:bg-gray-100 dark:bg-[#1A1C20] hover:text-white"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 dark:text-[#666B73] transition-colors hover:bg-gray-100 dark:bg-[#1A1C20] hover:text-white"
+                aria-label="Account options"
               >
-                <Coins size={15} />
+                <MoreHorizontal size={17} />
               </button>
-
-              {/* Logout */}
-              <LogOut
-                size={17}
-                className="cursor-pointer text-gray-400 dark:text-[#666B73] transition-all duration-200 group-hover:rotate-45 group-hover:text-white"
-                onClick={async (e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-
-                  try {
-                    await fetch("http://localhost:8000/api/auth/logout", {
-                      method: "GET",
-                      credentials: "include",
-                    });
-
-                    window.location.replace("/login");
-                  } catch (error) {
-                    console.error("Logout failed:", error);
-                  }
-                }}
-              />
             </>
           )}
         </div>
+
+        {/* Account popover menu */}
+        {accountMenuOpen && !collapsed && (
+          <div
+            className="absolute bottom-full left-3 right-3 mb-2 z-20 flex flex-col rounded-[var(--r-card)] border border-gray-200 dark:border-[#24272C] bg-white dark:bg-[#12152A] shadow-[var(--shadow-float)] overflow-hidden animate-fade-in-up"
+            role="menu"
+          >
+            <button
+              onClick={() => {
+                onOpenBilling?.();
+                setAccountMenuOpen(false);
+              }}
+              className="flex items-center gap-3 px-3 py-2.5 text-left text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#1E2024]"
+              role="menuitem"
+            >
+              <Sparkles size={16} strokeWidth={2} className="text-[#2563EB] dark:text-[#3B82F6]" />
+              <span className="text-[13px] font-medium">Upgrade to Pro</span>
+              <span className="ml-auto text-[11px] text-gray-400">More models & limits</span>
+            </button>
+
+            <div className="h-px w-full bg-gray-200 dark:bg-[#24272C] mx-2" />
+
+            <button
+              onClick={async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                try {
+                  await fetch("http://localhost:8000/api/auth/logout", {
+                    method: "GET",
+                    credentials: "include",
+                  });
+                  window.location.replace("/login");
+                } catch (error) {
+                  console.error("Logout failed:", error);
+                }
+              }}
+              className="flex items-center gap-3 px-3 py-2.5 text-left text-red-500 hover:bg-gray-100 dark:hover:bg-[#1E2024]"
+              role="menuitem"
+            >
+              <LogOut size={16} />
+              <span className="text-[13px] font-medium">Log out</span>
+            </button>
+          </div>
+        )}
       </div>
     </aside>
     </>

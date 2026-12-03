@@ -1,19 +1,20 @@
 import { useState, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { setArtifacts } from "../pages/redux/messageSlice.js";
-import { Send, Paperclip, Mic, Zap, MessageSquare, Code2, FileText, Presentation, ImageIcon, Globe, ChevronDown, Volume2, VolumeX } from "lucide-react";
-import { playTypingSound, stopTypingSound, setTypingSoundEnabled } from "../utils/typingSound.js";
+import { Send, Paperclip, Zap, MessageSquare, Code2, FileText, Presentation, ImageIcon, Globe, ChevronDown } from "lucide-react";
+import { playTypingSound, stopTypingSound } from "../utils/typingSound.js";
 
 function InputMessage({ onSend, loading = false }) {
   const dispatch = useDispatch();
   const [value, setValue] = useState("");
-  const[selectedAgent, setSelectedAgent] = useState("auto");
+  const [selectedAgent, setSelectedAgent] = useState("auto");
   const [agentMenuOpen, setAgentMenuOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
-  const [soundOn, setSoundOn] = useState(() => localStorage.getItem("astra:typingSound") !== "off");
+  const [isFocused, setIsFocused] = useState(false);
   const dropdownRef = useRef(null);
   const fileInputRef = useRef(null);
+  const textareaRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -25,126 +26,125 @@ function InputMessage({ onSend, loading = false }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      const scrollHeight = textareaRef.current.scrollHeight;
+      textareaRef.current.style.height = `${Math.min(scrollHeight, 160)}px`;
+    }
+  }, [value]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
-
     const text = value.trim();
-
     if ((!text && !selectedFile) || loading) return;
-    console.log("send message", text);
-
     dispatch(setArtifacts([]));
     onSend(text || "Analyze this file", selectedAgent, selectedFile);
     setValue("");
     setSelectedFile(null);
-  }
-  const toggleSound = () => {
-    const next = !soundOn;
-    setSoundOn(next);
-    setTypingSoundEnabled(next);
-    localStorage.setItem("astra:typingSound", next ? "on" : "off");
-    if (!next) stopTypingSound();
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(null);
   };
 
   const agents = [
-    {
-      id: "auto",
-      icon: Zap,
-      lable: "Auto",
-    },
-    {
-      id: "chat",
-      icon: MessageSquare,
-      lable: "Chat",
-    },
-    {
-      id: "coding",
-      icon: Code2,
-      lable: "Coding",
-    },
-    {
-      id: "pdf",
-      icon: FileText,
-      lable: "PDF",
-    },
-    {
-      id: "ppt",
-      icon: Presentation,
-      lable: "PPT",
-    },
-    {
-      id: "image",
-      icon: ImageIcon,
-      lable: "Image",
-    },
-    {
-      id: "search",
-      icon: Globe,
-      lable: "Search",
-    },
+    { id: "auto", icon: Zap, label: "Auto" },
+    { id: "chat", icon: MessageSquare, label: "Chat" },
+    { id: "coding", icon: Code2, label: "Coding" },
+    { id: "pdf", icon: FileText, label: "PDF" },
+    { id: "ppt", icon: Presentation, label: "PPT" },
+    { id: "image", icon: ImageIcon, label: "Image" },
+    { id: "search", icon: Globe, label: "Search" },
   ];
-  
+
+  const hasContent = value.trim() || selectedFile;
+
+  const composerBoxShadow = isFocused
+    ? "0 0 0 2px #2563EB, 0 0 0 4px white, 0 12px 32px -12px rgba(15, 18, 34, 0.18)"
+    : "0 2px 8px rgba(15, 18, 34, 0.06), 0 24px 48px -24px rgba(15, 18, 34, 0.18)";
 
   return (
-    <div className="w-full bg-gray-100 dark:bg-[#15171A] px-4 pb-5 pt-3 sm:px-6">
-      <form onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl">
-        <div className="rounded-2xl border border-gray-300 dark:border-[#363A40] bg-white dark:bg-[#111316]">
-          {selectedFile && (
-            <div className="flex items-center gap-2 px-4 pt-3 pb-1">
-              <span className="inline-flex items-center gap-2 rounded-lg border border-gray-300 dark:border-[#30343A] bg-gray-100 dark:bg-[#1A1C20] px-2.5 py-1 text-xs text-gray-600 dark:text-[#A7ABB1]">
-                {previewUrl ? (
-                  <img
-                    src={previewUrl}
-                    alt={selectedFile.name}
-                    className="h-9 w-9 shrink-0 rounded-lg object-cover"
-                  />
-                ) : (
-                  <Paperclip size={12} />
-                )}
-                <span className="max-w-[140px] truncate">{selectedFile.name}</span>
-                <span className="shrink-0 text-gray-400 dark:text-[#686D75]">
-                  {selectedFile.size < 1024
-                    ? `${selectedFile.size} B`
-                    : selectedFile.size < 1024 * 1024
-                    ? `${(selectedFile.size / 1024).toFixed(1)} KB`
-                    : `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB`}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Remove attachment"
-                  onClick={() => {
-                    setSelectedFile(null);
-                    if (previewUrl) URL.revokeObjectURL(previewUrl);
-                    setPreviewUrl(null);
+    <div className="w-full bg-transparent px-4 pb-5 pt-3 sm:px-6">
+      <form onSubmit={handleSubmit} className="mx-auto w-full max-w-[720px]">
+        <div className="relative w-full">
+          <div
+            className="relative w-full flex flex-col rounded-[var(--r-composer)] border border-gray-200 dark:border-[#24272C] bg-white dark:bg-[#12152A] shadow-[var(--shadow-composer)] transition-all duration-200 ease-out"
+            style={{ boxShadow: composerBoxShadow }}
+          >
+            {selectedFile && (
+              <>
+                <div className="flex items-center gap-2 px-4 py-2 border-b border-gray-200 dark:border-[#24272C] rounded-t-[var(--r-composer)]">
+                  <span className="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-[#30343A] bg-gray-50 dark:bg-[#1E2024] px-3 py-1.5 text-xs text-gray-700 dark:text-[#D1D5DB]">
+                    {previewUrl ? (
+                      <img src={previewUrl} alt={selectedFile.name} className="h-8 w-8 shrink-0 rounded-lg object-cover" />
+                    ) : (
+                      <Paperclip size={14} />
+                    )}
+                    <span className="max-w-[160px] truncate">{selectedFile.name}</span>
+                    <span className="shrink-0 text-gray-400 dark:text-[#686D75]">
+                      {selectedFile.size < 1024
+                        ? `${selectedFile.size} B`
+                        : selectedFile.size < 1024 * 1024
+                        ? `${(selectedFile.size / 1024).toFixed(1)} KB`
+                        : `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB`}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Remove attachment"
+                      onClick={() => {
+                        setSelectedFile(null);
+                        if (previewUrl) URL.revokeObjectURL(previewUrl);
+                        setPreviewUrl(null);
+                      }}
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 hover:text-red-500"
+                    >
+                      ×
+                    </button>
+                  </span>
+                </div>
+              </>
+            )}
+
+            <div className="flex items-end gap-2 p-3">
+              <div className="flex-1 min-h-[48px] max-h-[160px]">
+                <textarea
+                  ref={textareaRef}
+                  id="message"
+                  name="message"
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    playTypingSound(e);
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
                   }}
-                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-gray-400 dark:text-[#686D75] hover:bg-gray-200 dark:bg-[#25282E] hover:text-white"
-                >
-                  ×
-                </button>
-              </span>
+                  onKeyUp={stopTypingSound}
+                  onBlur={() => { stopTypingSound(); setIsFocused(false); }}
+                  onFocus={() => setIsFocused(true)}
+                  placeholder="Message Astra…"
+                  rows={1}
+                  disabled={loading}
+                  className="w-full min-h-[48px] max-h-[160px] resize-none bg-transparent text-base leading-relaxed text-gray-900 dark:text-white outline-none placeholder:text-gray-400 dark:text-[#686D75] disabled:opacity-60"
+                  style={{ height: "auto" }}
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={!hasContent || loading}
+                aria-label="Send message"
+                style={hasContent && !loading
+                  ? { backgroundColor: "#2563EB", color: "white", cursor: "pointer", opacity: 1 }
+                  : { backgroundColor: "#F3F4F6", color: "#9CA3AF", cursor: "not-allowed" }
+                }
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ease-out"
+              >
+                <Send size={18} strokeWidth={2} />
+              </button>
             </div>
-          )}
-          <textarea
-            id="message"
-            name="message"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onKeyDown={(e) => {
-              playTypingSound(e);
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                e.currentTarget.form?.requestSubmit();
-              }
-            }}
-            onKeyUp={stopTypingSound}
-            onBlur={stopTypingSound}
-            placeholder="Message Astra…"
-            rows={1}
-            disabled={loading}
-            className="max-h-40 min-h-14 w-full resize-none bg-transparent px-4 py-4 text-sm leading-6 text-gray-900 dark:text-[#E8E9EB] outline-none placeholder:text-gray-400 dark:text-[#686D75] disabled:opacity-60"
-          />
-          <div className="flex items-center justify-between px-3 pb-3">
-            <div className="flex items-center gap-2">
+
+            <div className="flex items-center gap-2 px-3 pb-3">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -167,7 +167,7 @@ function InputMessage({ onSend, loading = false }) {
                 type="button"
                 aria-label="Attach file"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#858A93] hover:bg-gray-200 dark:bg-[#25282E] hover:text-gray-900 dark:text-[#E8E9EB]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-gray-500 dark:text-[#9AA0B8] hover:bg-gray-100 dark:hover:bg-[#1E2024] hover:text-gray-900 dark:hover:text-white transition-colors"
               >
                 <Paperclip size={18} strokeWidth={1.8} />
               </button>
@@ -176,7 +176,8 @@ function InputMessage({ onSend, loading = false }) {
                 <button
                   type="button"
                   onClick={() => setAgentMenuOpen((v) => !v)}
-                  className="flex h-9 items-center gap-1.5 rounded-xl border border-gray-300 dark:border-[#30343A] px-2.5 text-xs text-[#858A93] hover:bg-gray-200 dark:bg-[#25282E] hover:text-gray-900 dark:text-[#E8E9EB]"
+                  className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-gray-200 dark:border-[#30343A] px-3 text-xs text-gray-600 dark:text-[#9AA0B8] hover:bg-gray-100 dark:hover:bg-[#1E2024] transition-colors"
+                  title="Select agent (Auto picks the best one)"
                 >
                   {(() => {
                     const agent = agents.find((a) => a.id === selectedAgent) || agents[0];
@@ -184,15 +185,15 @@ function InputMessage({ onSend, loading = false }) {
                     return (
                       <>
                         <Icon size={14} strokeWidth={2} />
-                        <span>{agent.lable}</span>
+                        <span className="capitalize">{agent.label}</span>
                       </>
                     );
                   })()}
-                  <ChevronDown size={13} strokeWidth={2} />
+                  <ChevronDown size={12} strokeWidth={2} />
                 </button>
 
                 {agentMenuOpen && (
-                  <div className="absolute bottom-11 left-0 z-10 min-w-[130px] rounded-xl border border-gray-300 dark:border-[#30343A] bg-white dark:bg-[#111316] py-1 shadow-lg">
+                  <div className="absolute bottom-full left-0 mb-1 z-10 min-w-[140px] rounded-xl border border-gray-200 dark:border-[#30343A] bg-white dark:bg-[#12152A] py-1 shadow-[var(--shadow-float)] animate-fade-in-up">
                     {agents.map((agent) => {
                       const Icon = agent.icon;
                       return (
@@ -203,14 +204,14 @@ function InputMessage({ onSend, loading = false }) {
                             setSelectedAgent(agent.id);
                             setAgentMenuOpen(false);
                           }}
-                          className={`flex w-full items-center gap-2 px-3 py-2 text-xs transition-colors hover:bg-gray-200 dark:bg-[#25282E] ${
+                          className={`flex w-full items-center gap-2 px-3 py-2 text-xs transition-colors hover:bg-gray-100 dark:hover:bg-[#1E2024] ${
                             selectedAgent === agent.id
-                              ? "text-[#A78BFA]"
-                              : "text-[#858A93]"
+                              ? "text-[#2563EB] dark:text-[#3B82F6] font-medium"
+                              : "text-gray-700 dark:text-[#D1D5DB]"
                           }`}
                         >
                           <Icon size={13} strokeWidth={2} />
-                          <span>{agent.lable}</span>
+                          <span className="capitalize">{agent.label}</span>
                         </button>
                       );
                     })}
@@ -218,40 +219,11 @@ function InputMessage({ onSend, loading = false }) {
                 )}
               </div>
             </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label={soundOn ? "Mute typing sound" : "Unmute typing sound"}
-                title={soundOn ? "Mute typing sound" : "Unmute typing sound"}
-                onClick={toggleSound}
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#858A93] hover:bg-gray-200 dark:bg-[#25282E] hover:text-gray-900 dark:text-[#E8E9EB]"
-              >
-                {soundOn ? <Volume2 size={19} strokeWidth={1.8} /> : <VolumeX size={19} strokeWidth={1.8} />}
-              </button>
-
-              <button
-                type="button"
-                aria-label="Record Voice"
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-[#858A93] hover:bg-gray-200 dark:bg-[#25282E] hover:text-gray-900 dark:text-[#E8E9EB]"
-              >
-                <Mic size={19} strokeWidth={1.8} />
-              </button>
-
-              <button
-                type="submit"
-                disabled={!value.trim() || loading}
-                aria-label="Send message"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#E8E9EB] text-[#111316] disabled:cursor-not-allowed disabled:opacity-30"
-              >
-                <Send size={17} strokeWidth={2} />
-              </button>
-            </div>
           </div>
         </div>
 
         <p className="mt-3 text-center text-[11px] text-gray-400 dark:text-[#686D75]">
-          AstraAI can make mistakes. Verify important information.
+          Astra can make mistakes. Verify important information.
         </p>
       </form>
     </div>

@@ -4,10 +4,9 @@ import { useTheme } from "../features/useTheme.js";
 
 function Navbar() {
   const { selectedConversation } = useSelector((state) => state.conversations);
-  const { messages = [] } = useSelector((state) => state.message);
   const { theme, toggle } = useTheme();
 
-  const title = selectedConversation?.title?.trim() || "New chat";
+  const title = selectedConversation?.title?.trim() || "";
 
   return (
     <nav className="flex h-[45px] w-full shrink-0 items-center pl-14 pr-5 md:px-5">
@@ -18,18 +17,21 @@ function Navbar() {
 
       {/* Conversation Title */}
       <div className="ml-3 flex min-w-0 flex-1 items-center gap-2">
-        <p className="max-w-[500px] truncate text-[14px] font-medium text-[#5B8CFF]">
-          {title}
-        </p>
-        <span className="shrink-0 border-b border-gray-300 pb-0.5 text-[11px] text-gray-500 dark:border-[#3A3D42] dark:text-[#858990]">
-          {messages.length}
-        </span>
+        {title ? (
+          <p className="max-w-[500px] truncate text-[14px] font-medium text-[#2563EB] dark:text-[#3B82F6]">
+            {title}
+          </p>
+        ) : (
+          <span className="text-[14px] font-medium text-[#2563EB] dark:text-[#3B82F6]">
+            New chat
+          </span>
+        )}
       </div>
       <button
         type="button"
         onClick={toggle}
         aria-label="Toggle theme"
-        className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition-colors hover:bg-gray-100 dark:border-[#30343A] dark:text-[#A7ABB1] dark:hover:bg-gray-100 dark:bg-[#191D24]"
+        className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gray-200 dark:border-[#30343A] bg-white dark:bg-[#12152A] text-gray-600 dark:text-[#9AA0B8] transition-colors hover:bg-gray-100 dark:hover:bg-[#1E2024]"
       >
         {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
       </button>

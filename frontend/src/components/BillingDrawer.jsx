@@ -161,7 +161,7 @@ function BillingDrawer({ open, onClose }) {
           name: userData?.name || "",
           email: userData?.email || "",
         },
-        theme: { color: "#5B8CFF" },
+        theme: { color: "#2563EB" },
         handler: async (response) => {
           try {
             await verifyPayment({
@@ -291,7 +291,7 @@ function BillingDrawer({ open, onClose }) {
                       initial={{ width: 0 }}
                       animate={{ width: `${percent}%` }}
                       transition={{ duration: 0.6, ease: "easeOut" }}
-                      className="h-full rounded-full bg-gradient-to-r from-[#5B8CFF] to-[#8B5CF6]"
+                      className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#3B82F6]"
                     />
                   </div>
                   <p className="mt-2 text-[10px] text-gray-400 dark:text-[#686D75]">
@@ -330,16 +330,16 @@ function BillingDrawer({ open, onClose }) {
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.05 * index, duration: 0.25 }}
-                       className={`relative rounded-2xl border p-4 transition-colors md:flex-1 min-w-0 cursor-pointer hover:border-[#5B8CFF]/50 hover:bg-gray-100 dark:bg-[#13161A] hover:shadow-lg hover:shadow-[#5B8CFF]/10 flex flex-col ${
+                       className={`relative rounded-2xl border p-4 transition-colors md:flex-1 min-w-0 cursor-pointer hover:border-[#2563EB]/50 dark:hover:border-[#3B82F6]/50 hover:bg-gray-100 dark:bg-[#13161A] hover:shadow-lg hover:shadow-[#2563EB]/10 dark:hover:shadow-[#3B82F6]/10 flex flex-col ${
                         isCurrent
-                          ? "border-[#5B8CFF]/60 bg-[#5B8CFF]/5"
+                          ? "border-[#2563EB]/60 dark:border-[#3B82F6]/60 bg-[#2563EB]/5 dark:bg-[#3B82F6]/5"
                           : plan.highlight
                             ? "border-gray-300 dark:border-[#3A3D42] bg-white dark:bg-[#111316]"
                             : "border-gray-200 dark:border-[#25282D] bg-gray-50 dark:bg-[#0E1013]"
                       }`}
                     >
                       {plan.highlight && !isCurrent && (
-                        <span className="absolute -top-2.5 left-4 rounded-full bg-[#5B8CFF] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                        <span className="absolute -top-2.5 left-4 rounded-full bg-[#2563EB] dark:bg-[#3B82F6] px-2.5 py-0.5 text-[10px] font-semibold text-white">
                           Popular
                         </span>
                       )}
@@ -354,7 +354,7 @@ function BillingDrawer({ open, onClose }) {
                           <div
                             className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
                               isCurrent
-                                ? "border-[#5B8CFF]/40 bg-[#5B8CFF]/15 text-[#5B8CFF]"
+                                ? "border-[#2563EB]/40 dark:border-[#3B82F6]/40 bg-[#2563EB]/15 dark:bg-[#3B82F6]/15 text-[#2563EB] dark:text-[#3B82F6]"
                                 : "border-gray-300 dark:border-[#30343A] bg-gray-100 dark:bg-[#181A1D] text-gray-800 dark:text-[#D7D9DC]"
                             }`}
                           >
@@ -380,7 +380,7 @@ function BillingDrawer({ open, onClose }) {
                       </div>
 
                       <div className="mt-3 flex items-center gap-1.5 text-[12px] text-gray-600 dark:text-[#A7ABB1]">
-                        <Coins size={13} className="text-[#5B8CFF]" />
+                        <Coins size={13} className="text-[#2563EB] dark:text-[#3B82F6]" />
                         <span className="font-medium text-gray-800 dark:text-[#D7D9DC]">
                           {plan.credits.toLocaleString()}
                         </span>{" "}
@@ -395,7 +395,7 @@ function BillingDrawer({ open, onClose }) {
                           >
                             <Check
                               size={13}
-                              className="mt-0.5 shrink-0 text-[#5B8CFF]"
+                              className="mt-0.5 shrink-0 text-[#2563EB] dark:text-[#3B82F6]"
                             />
                             <span>{feature}</span>
                           </li>
@@ -414,7 +414,7 @@ function BillingDrawer({ open, onClose }) {
                           isCurrent
                             ? "cursor-default border border-gray-200 dark:border-[#2A2D32] bg-gray-100 dark:bg-[#15171A] text-gray-400 dark:text-[#686D75]"
                             : isUpgrade
-                              ? "bg-[#5B8CFF] text-white hover:bg-[#4A7BEE] disabled:opacity-60"
+                              ? "bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:opacity-60"
                               : "cursor-default border border-gray-200 dark:border-[#2A2D32] bg-gray-100 dark:bg-[#15171A] text-gray-400 dark:text-[#686D75]"
                         }`}
                       >

@@ -55,10 +55,14 @@
 }
 
 .markdown-body blockquote {
-  border-left: 3px solid #5B8CFF;
+  border-left: 3px solid #2563EB;
   padding-left: 1rem;
   color: #4B5563;
   margin: 0.75rem 0;
+}
+
+.dark .markdown-body blockquote {
+  border-left: 3px solid #3B82F6;
 }
 
 .dark .markdown-body blockquote {
@@ -126,8 +130,12 @@
 }
 
 .markdown-body a {
-  color: #5B8CFF;
+  color: #2563EB;
   text-decoration: none;
+}
+
+.dark .markdown-body a {
+  color: #3B82F6;
 }
 
 .markdown-body a:hover {

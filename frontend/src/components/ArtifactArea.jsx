@@ -364,7 +364,7 @@ function ArtifactArea({ artifact }) {
             <button
               type="button"
               onClick={handleDownload}
-              className="flex shrink-0 items-center gap-1.5 rounded-md bg-[#5B8CFF] px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#4A7BEE]"
+              className="flex shrink-0 items-center gap-1.5 rounded-md bg-[#2563EB] px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8]"
             >
               <Download size={14} strokeWidth={2} />
               Download PDF
@@ -390,7 +390,7 @@ function ArtifactArea({ artifact }) {
             <button
               type="button"
               onClick={handleDownload}
-              className="flex shrink-0 items-center gap-1.5 rounded-md bg-[#5B8CFF] px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#4A7BEE]"
+              className="flex shrink-0 items-center gap-1.5 rounded-md bg-[#2563EB] px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8]"
             >
               <Download size={14} strokeWidth={2} />
               Download PPTX
@@ -412,7 +412,7 @@ function ArtifactArea({ artifact }) {
                   className="rounded-lg border border-[#252A32] bg-white dark:bg-[#111316] p-3"
                 >
                   <div className="flex items-start gap-2">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#5B8CFF]/15 text-[10px] font-semibold text-[#5B8CFF]">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#2563EB]/15 dark:bg-[#3B82F6]/15 text-[10px] font-semibold text-[#2563EB] dark:text-[#3B82F6]">
                       {index + 2}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -426,7 +426,7 @@ function ArtifactArea({ artifact }) {
                               key={bulletIndex}
                               className="flex items-start gap-1.5 text-xs text-gray-600 dark:text-[#A7ABB1]"
                             >
-                              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#5B8CFF]" />
+                              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#3B82F6]" />
                               <span>{bullet}</span>
                             </li>
                           ))}
@@ -469,15 +469,15 @@ function ArtifactArea({ artifact }) {
       )}
       <aside
         className={`flex h-screen shrink-0 flex-col overflow-hidden border-l border-gray-200 dark:border-[#24272C] bg-white dark:bg-[#14171C] text-gray-900 dark:text-[#F3F4F6] transition-[width] duration-300 ease-in-out ${
-          collapsed ? "hidden md:flex" : "fixed inset-0 z-50 md:relative md:inset-auto md:z-auto"
+          collapsed ? "md:absolute top-0 right-0 h-full z-40 md:block" : "md:absolute top-0 right-0 h-full z-40 md:block"
         }`}
-        style={{ width: collapsed ? 48 : (typeof window !== "undefined" && window.innerWidth < 768 ? "100%" : width), maxWidth: collapsed ? 48 : "65vw" }}
+        style={{ width: collapsed ? 48 : (typeof window !== "undefined" && window.innerWidth < 768 ? "100%" : width), maxWidth: collapsed ? 48 : "65vw", right: 0 }}
       >
       {/* Resize handle between chat area and artifact area */}
       {!collapsed && (
         <div
           onMouseDown={startDrag}
-          className="absolute left-0 top-0 z-20 hidden h-full w-1 cursor-col-resize bg-transparent transition-colors hover:bg-[#5B8CFF]/40 md:block"
+          className="absolute left-0 top-0 z-20 hidden h-full w-1 cursor-col-resize bg-transparent transition-colors hover:bg-[#2563EB]/40 dark:hover:bg-[#3B82F6]/40 md:block"
         />
       )}
 
