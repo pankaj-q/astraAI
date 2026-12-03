@@ -7,14 +7,19 @@ import SideArea from "../components/sideArea.jsx";
 import ChatArea from "../components/chatArea.jsx";
 import ArtifactArea from "../components/ArtifactArea.jsx";
 import BillingDrawer from "../components/BillingDrawer.jsx";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 
 function Home() {
   const { userData } = useSelector(state => state.user);
   const dispatch = useDispatch();
   const [artifact, setArtifact] = useState(null);
+  const [artifactCollapsed, setArtifactCollapsed] = useState(false);
   const [showBilling, setShowBilling] = useState(false);
+
+  const handleArtifactCollapsed = useCallback((collapsed) => {
+    setArtifactCollapsed(collapsed);
+  }, []);
 
   const handleLogin = async (token) => {
     try {
@@ -47,8 +52,12 @@ function Home() {
       
       {/* Main content area - full width, relative for artifact positioning */}
       <main className="flex-1 flex flex-col relative">
-        {/* Chat area - full width */}
-        <div className="flex-1 flex flex-col w-full min-w-0 overflow-hidden">
+        {/* Chat area - full width, leaves room for the collapsed artifact rail */}
+        <div
+          className={`flex-1 flex flex-col min-w-0 overflow-hidden transition-[padding] duration-300 ease-in-out ${
+            artifact && artifactCollapsed ? "md:pr-12" : ""
+          }`}
+        >
           <ChatArea onArtifact={setArtifact} />
         </div>
         
@@ -56,6 +65,7 @@ function Home() {
         <ArtifactArea
           key={artifact?.id ?? artifact?.title ?? "artifact"}
           artifact={artifact}
+          onCollapsedChange={handleArtifactCollapsed}
         />
       </main>
 

@@ -124,13 +124,19 @@ function buildPreviewDocument(artifact) {
   return `<!doctype html><html><head><meta charset="utf-8" />${styleTag}</head><body>${html}${scriptTag}</body></html>`;
 }
 
-function ArtifactArea({ artifact }) {
+function ArtifactArea({ artifact, onCollapsedChange }) {
   const [copied, setCopied] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [view, setView] = useState("code");
   const [width, setWidth] = useState(440);
   const [dragging, setDragging] = useState(false);
   const [isDark, setIsDark] = useState(false);
+
+  // Let the layout reserve space for the collapsed rail so the chat never
+  // renders underneath the artifact pane's border.
+  useEffect(() => {
+    onCollapsedChange?.(collapsed);
+  }, [collapsed, onCollapsedChange]);
 
   useEffect(() => {
     const checkTheme = () => {
