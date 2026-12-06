@@ -1,8 +1,21 @@
 import { useState, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { setArtifacts } from "../pages/redux/messageSlice.js";
-import { Send, Paperclip, Zap, MessageSquare, Code2, FileText, Presentation, ImageIcon, Globe, ChevronDown } from "lucide-react";
+import { Send, Paperclip, Mic, Zap, MessageSquare, Code2, FileText, Presentation, ImageIcon, Globe, ChevronDown } from "lucide-react";
 import { playTypingSound, stopTypingSound } from "../utils/typingSound.js";
+import api from "../utils/axios.js";
+
+const AUDIO_MIME_TYPES = [
+  "audio/webm;codecs=opus",
+  "audio/webm",
+  "audio/ogg;codecs=opus",
+  "audio/mp4",
+];
+
+function pickAudioMimeType() {
+  if (typeof MediaRecorder === "undefined") return "";
+  return AUDIO_MIME_TYPES.find((type) => MediaRecorder.isTypeSupported(type)) || "";
+}
 
 function InputMessage({ onSend, loading = false }) {
   const dispatch = useDispatch();
@@ -12,9 +25,25 @@ function InputMessage({ onSend, loading = false }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [isFocused, setIsFocused] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [speechError, setSpeechError] = useState("");
   const dropdownRef = useRef(null);
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
+  const valueRef = useRef("");
+  const mediaRecorderRef = useRef(null);
+  const streamRef = useRef(null);
+  const chunksRef = useRef([]);
+  const discardRecordingRef = useRef(false);
+  const transcribeControllerRef = useRef(null);
+  const mountedRef = useRef(true);
+
+  const audioSupported =
+    typeof window !== "undefined" &&
+    typeof navigator !== "undefined" &&
+    typeof MediaRecorder !== "undefined" &&
+    Boolean(navigator.mediaDevices?.getUserMedia);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -34,10 +63,196 @@ function InputMessage({ onSend, loading = false }) {
     }
   }, [value]);
 
+  useEffect(() => {
+    valueRef.current = value;
+  }, [value]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      transcribeControllerRef.current?.abort();
+      discardRecordingRef.current = true;
+      const recorder = mediaRecorderRef.current;
+      mediaRecorderRef.current = null;
+      if (recorder && recorder.state !== "inactive") {
+        try {
+          recorder.stop();
+        } catch {
+          // recorder may already be stopped
+        }
+      }
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    };
+  }, []);
+
+  const stopStream = () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+  };
+
+  const transcribeRecording = async (chunks, mimeType) => {
+    if (!chunks.length) return;
+
+    const blob = new Blob(chunks, { type: mimeType });
+    if (blob.size < 1200) {
+      setSpeechError("Recording too short");
+      return;
+    }
+
+    const controller = new AbortController();
+    transcribeControllerRef.current = controller;
+    setIsTranscribing(true);
+    setSpeechError("");
+
+    try {
+      const extension = mimeType.includes("mp4")
+        ? "mp4"
+        : mimeType.includes("ogg")
+        ? "ogg"
+        : "webm";
+      const form = new FormData();
+      form.append("audio", blob, `speech.${extension}`);
+
+      const { data } = await api.post("/api/agent/transcribe", form, {
+        signal: controller.signal,
+      });
+      if (!mountedRef.current) return;
+
+      const text = (data?.text || "").trim();
+      if (!text) {
+        setSpeechError("No speech detected");
+        return;
+      }
+
+      const base = valueRef.current;
+      const separator = base && !/\s$/.test(base) ? " " : "";
+      const nextValue = `${base}${separator}${text}`;
+      valueRef.current = nextValue;
+      setValue(nextValue);
+      textareaRef.current?.focus();
+    } catch (error) {
+      if (!mountedRef.current) return;
+      if (error?.code === "ERR_CANCELED" || error?.name === "CanceledError") return;
+      setSpeechError(error?.response?.data?.message || "Transcription failed. Try again.");
+    } finally {
+      if (transcribeControllerRef.current === controller) {
+        transcribeControllerRef.current = null;
+      }
+      if (mountedRef.current) setIsTranscribing(false);
+    }
+  };
+
+  const startRecording = async () => {
+    if (!audioSupported) {
+      setSpeechError("Voice input is not supported in this browser");
+      return;
+    }
+
+    setSpeechError("");
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      streamRef.current = stream;
+
+      const mimeType = pickAudioMimeType();
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      chunksRef.current = [];
+      discardRecordingRef.current = false;
+
+      recorder.ondataavailable = (event) => {
+        if (event.data?.size) chunksRef.current.push(event.data);
+      };
+
+      recorder.onstop = () => {
+        const chunks = chunksRef.current;
+        chunksRef.current = [];
+        stopStream();
+
+        if (discardRecordingRef.current) {
+          discardRecordingRef.current = false;
+          return;
+        }
+        if (chunks.length) {
+          void transcribeRecording(chunks, chunks[0].type || mimeType || "audio/webm");
+        }
+      };
+
+      recorder.onerror = () => {
+        stopStream();
+        mediaRecorderRef.current = null;
+        setIsListening(false);
+        setSpeechError("Recording failed. Try again.");
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setIsListening(true);
+    } catch (error) {
+      stopStream();
+      mediaRecorderRef.current = null;
+      setIsListening(false);
+
+      if (error?.name === "NotAllowedError" || error?.name === "SecurityError") {
+        setSpeechError("Microphone access denied");
+      } else if (error?.name === "NotFoundError" || error?.name === "DevicesNotFoundError") {
+        setSpeechError("No microphone found");
+      } else {
+        setSpeechError("Could not start recording");
+      }
+    }
+  };
+
+  const stopRecording = () => {
+    const recorder = mediaRecorderRef.current;
+    mediaRecorderRef.current = null;
+    setIsListening(false);
+
+    if (recorder && recorder.state !== "inactive") {
+      try {
+        recorder.stop();
+      } catch {
+        stopStream();
+      }
+    } else {
+      stopStream();
+    }
+  };
+
+  const cancelRecording = () => {
+    discardRecordingRef.current = true;
+    const recorder = mediaRecorderRef.current;
+    mediaRecorderRef.current = null;
+    setIsListening(false);
+
+    if (recorder && recorder.state !== "inactive") {
+      try {
+        recorder.stop();
+      } catch {
+        stopStream();
+      }
+    } else {
+      stopStream();
+    }
+  };
+
+  const toggleListening = () => {
+    if (isTranscribing) return;
+    if (mediaRecorderRef.current) stopRecording();
+    else startRecording();
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const text = value.trim();
     if ((!text && !selectedFile) || loading) return;
+    if (mediaRecorderRef.current) cancelRecording();
+    transcribeControllerRef.current?.abort();
     dispatch(setArtifacts([]));
     onSend(text || "Analyze this file", selectedAgent, selectedFile);
     setValue("");
@@ -171,6 +386,60 @@ function InputMessage({ onSend, loading = false }) {
               >
                 <Paperclip size={18} strokeWidth={1.8} />
               </button>
+
+              {audioSupported && (
+                <button
+                  type="button"
+                  onClick={toggleListening}
+                  disabled={isTranscribing}
+                  aria-label={
+                    isTranscribing
+                      ? "Transcribing voice input"
+                      : isListening
+                      ? "Stop voice input"
+                      : "Start voice input"
+                  }
+                  aria-pressed={isListening}
+                  title={
+                    isTranscribing
+                      ? "Transcribing…"
+                      : isListening
+                      ? "Stop recording"
+                      : "Voice input"
+                  }
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors disabled:cursor-wait ${
+                    isListening
+                      ? "bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400"
+                      : isTranscribing
+                      ? "bg-blue-50 text-[#2563EB] dark:bg-blue-500/10 dark:text-blue-400"
+                      : "text-gray-500 dark:text-[#9AA0B8] hover:bg-gray-100 dark:hover:bg-[#1E2024] hover:text-gray-900 dark:hover:text-white"
+                  }`}
+                >
+                  <Mic
+                    size={18}
+                    strokeWidth={1.8}
+                    className={isListening || isTranscribing ? "animate-pulse" : ""}
+                  />
+                </button>
+              )}
+
+              {isTranscribing ? (
+                <span
+                  role="status"
+                  className="min-w-0 truncate text-[11px] text-gray-500 dark:text-[#9AA0B8]"
+                >
+                  Transcribing…
+                </span>
+              ) : (
+                speechError && (
+                  <span
+                    role="status"
+                    className="min-w-0 truncate text-[11px] text-red-500 dark:text-red-400"
+                  >
+                    {speechError}
+                  </span>
+                )
+              )}
 
               <div className="relative" ref={dropdownRef}>
                 <button
