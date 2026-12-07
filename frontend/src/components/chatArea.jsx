@@ -91,7 +91,7 @@ function ChatArea({ onArtifact }) {
     return () => {
       cancelled = true;
     };
-  }, [selectedConversation?._id, selectedConversation?.id, onArtifact]);
+  }, [selectedConversation?._id, selectedConversation?.id, onArtifact, dispatch]);
 
   const handleSendMessage = async (text, agent = "auto", file = null) => {
     if (!text.trim() || loading) return;

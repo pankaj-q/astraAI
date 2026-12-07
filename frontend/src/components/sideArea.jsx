@@ -84,7 +84,7 @@ function SideArea({ onOpenBilling }) {
       }
     };
     getConv();
-  }, [userData?._id]);
+  }, [userData?._id, dispatch]);
 
   // Close account menu on outside click
   useEffect(() => {
