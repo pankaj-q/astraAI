@@ -1,3 +1,4 @@
+# Deploys via GitHub OIDC (no long-lived AWS keys).
 name: astra-CI/CD
 
 on:
