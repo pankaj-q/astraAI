@@ -70,6 +70,9 @@ web_modules/
 .env
 .env.*
 !.env.example
+# Public build-time config (Firebase web key / publishable keys) is committed
+# so CI builds the frontend with the same values as local development.
+!frontend/.env.production
 backend/services/AuthService/serviceAccountKey.json
 
 # parcel-bundler cache (https://parceljs.org/)
