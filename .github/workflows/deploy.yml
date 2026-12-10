@@ -1,0 +1,203 @@
+name: astra-CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  AWS_REGION: ${{ secrets.AWS_REGION }}
+  AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+
+jobs:
+  deploy-backend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: AWS Configuration
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+   
+    #Api gateway
+      - name: Build API Gateway
+        run: |
+          docker build \
+            -f backend/API_Gateway/Dockerfile \
+            -t api-gateway:latest \
+            backend
+
+      - name: Tag API Gateway
+        run: |
+          docker tag api-gateway:latest \
+            $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/api-gateway:latest
+
+      - name: Push API Gateway
+        run: |
+          docker push \
+            $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/api-gateway:latest
+
+     #Auth service
+      - name: Build Auth Service
+        run: |
+          docker build \
+            -f backend/Services/AuthService/Dockerfile \
+            -t auth-service:latest \
+            backend
+
+      - name: Tag Auth Service
+        run: |
+          docker tag auth-service:latest \
+            $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/auth-service:latest
+
+      - name: Push Auth Service
+        run: |
+          docker push \
+            $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/auth-service:latest
+
+     #Agent service
+      - name: Build Agent Service
+        run: |
+          docker build \
+            -f backend/Services/AgentService/Dockerfile \
+            -t agent-service:latest \
+            backend
+
+      - name: Tag Agent service
+        run: |
+          docker tag agent-service:latest \
+            $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/agent-service:latest
+
+      - name: Push Agent Service
+        run: |
+          docker push \
+            $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/agent-service:latest
+
+
+     #Chat Service
+      - name: Build Chat Service
+        run: |
+          docker build \
+            -f backend/Services/ChatService/Dockerfile \
+            -t chat-service:latest \
+            backend
+
+      - name: Tag Chat service
+        run: |
+          docker tag chat-service:latest \
+            $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/chat-service:latest
+
+      - name: Push Chat Service
+        run: |
+          docker push \
+            $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/chat-service:latest
+
+
+
+     #Billing Service
+      - name: Build Billing Service
+        run: |
+          docker build \
+            -f backend/Services/BillingService/Dockerfile \
+            -t billing-service:latest \
+            backend
+
+      - name: Tag Billing service
+        run: |
+          docker tag billing-service:latest \
+            $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/billing-service:latest
+
+      - name: Push Billing Service
+        run: |
+          docker push \
+            $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/billing-service:latest
+     
+
+      #Deploy API Gateway
+      - name: deploy API Gateway
+        run: |
+          aws ecs update-service \
+          --cluster ${{secrets.ECS_CLUSTER}} \
+          --service ${{secrets.API_Gateway}} \
+          --force-new-deployment
+
+    #Deploy Auth Service
+      - name: deploy Auth Service
+        run: |
+          aws ecs update-service \
+          --cluster ${{secrets.ECS_CLUSTER}} \
+          --service ${{secrets.AUTH_SERVICE}} \
+          --force-new-deployment
+
+     #Deploy Agent Service
+      - name: deploy Agent Service
+        run: |
+          aws ecs update-service \
+          --cluster ${{secrets.ECS_CLUSTER}} \
+          --service ${{secrets.AGENT_SERVICE}} \
+          --force-new-deployment
+
+      # Chat Service Deploy
+      - name: deploy Chat Service
+        run: |
+          aws ecs update-service \
+          --cluster ${{secrets.ECS_CLUSTER}} \
+          --service ${{secrets.CHAT_SERVICE}} \
+          --force-new-deployment
+
+     #Billing Service Deploye
+      - name: deploy Billing
+        run: |
+          aws ecs update-service \
+          --cluster ${{secrets.ECS_CLUSTER}} \
+          --service ${{secrets.BILLING_SERVICE}} \
+          --force-new-deployment
+ 
+ 
+# deploy frontend 
+  deploy-frontend:
+    needs: deploy-backend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: build frontend
+        run: |
+         cd frontend
+         npm install
+         npm run build
+
+      - name: AWS Configuration
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: upload to s3
+        run: |
+         aws s3 sync \
+         frontend/dist \
+         s3://${{secrets.S3_BUCKET}} \
+         --delete
+
+      - name: invalidate cloudfront
+        run: |
+          aws cloudfront create-invalidation
+          --distribution-id \
+          ${{secrets.CLOUD_DISTRIBUTION_ID}} \
+          --path "/*"
+
+        
+
