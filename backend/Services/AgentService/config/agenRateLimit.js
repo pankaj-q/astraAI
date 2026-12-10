@@ -1,4 +1,4 @@
-import redis from "../../../Shared/Redis/redis.js";
+import redis from "../../../Shared/redis/redis.js";
 
 const Limit = {
     chat: 30,
