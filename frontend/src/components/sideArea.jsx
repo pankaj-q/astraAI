@@ -514,7 +514,7 @@ function SideArea({ onOpenBilling }) {
                 } catch (error) {
                   console.error("Logout failed:", error);
                 } finally {
-                  window.location.replace("/login");
+                  window.location.replace("/");
                 }
               }}
               className="flex items-center gap-3 px-3 py-2.5 text-left text-red-500 hover:bg-gray-100 dark:hover:bg-[#1E2024]"
