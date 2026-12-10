@@ -194,7 +194,7 @@ jobs:
 
       - name: invalidate cloudfront
         run: |
-          aws cloudfront create-invalidation
+          aws cloudfront create-invalidation \
           --distribution-id \
           ${{secrets.CLOUD_DISTRIBUTION_ID}} \
           --path "/*"
