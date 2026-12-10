@@ -24,7 +24,7 @@ app.use((err, req, res, next) => {
 
 app.get('/', (req,res) => {
     return res.status(200).json({
-        message: "Agent service is running fine"
+        message: "Agent service is running fine now"
     })
 })
 

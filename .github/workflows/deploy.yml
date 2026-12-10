@@ -189,7 +189,7 @@ jobs:
         run: |
          aws s3 sync \
          frontend/dist \
-         s3://${{secrets.S3_BUCKET}} \
+         s3://${{secrets.S3_BUCKET_FRONTEND}} \
          --delete
 
       - name: invalidate cloudfront
