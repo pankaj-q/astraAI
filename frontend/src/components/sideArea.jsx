@@ -485,9 +485,9 @@ function SideArea({ onOpenBilling }) {
         </div>
 
         {/* Account popover menu */}
-        {accountMenuOpen && !collapsed && (
+        {accountMenuOpen && (!collapsed || mobileOpen) && (
           <div
-            className="absolute bottom-full left-3 right-3 mb-2 z-20 flex flex-col rounded-[var(--r-card)] border border-gray-200 dark:border-[#24272C] bg-white dark:bg-[#12152A] shadow-[var(--shadow-float)] overflow-hidden animate-fade-in-up"
+            className="relative top-0 left-3 right-3 mb-2 z-20 max-h-[calc(100vh_-_48px)] overflow-y-auto rounded-[var(--r-card)] border border-gray-200 dark:border-[#24272C] bg-white dark:bg-[#12152A] shadow-[var(--shadow-float)] overflow-hidden animate-fade-in-up"
             role="menu"
           >
             <button
