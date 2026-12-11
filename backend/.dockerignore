@@ -1,0 +1,39 @@
+# Dependencies (sabse bada win)
+**/node_modules
+
+# Secrets / env
+**/.env
+**/.env.*
+!**/.env.example
+**/serviceAccountKey.json
+**/*.pem
+**/*.key
+
+# OS / editor / VCS
+.git
+.gitignore
+**/.DS_Store
+**/*.log
+.vscode
+.idea
+
+# Build / test / cache
+**/coverage
+**/.nyc_output
+**/dist
+**/build
+**/.cache
+
+# Runtime junk
+**/temp
+**/uploads
+**/tmp
+
+# Docker meta
+**/Dockerfile
+**/.dockerignore
+docker-compose*.yml
+docker-compose*.yaml
+
+# Docs (optional)
+**/*.md
