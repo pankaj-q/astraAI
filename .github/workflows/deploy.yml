@@ -136,14 +136,20 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Upload to S3
+        env:
+          S3_BUCKET: ${{ secrets.S3_BUCKET_FRONTEND }}
         run: |
-          aws s3 sync \
-            frontend/dist \
-            "s3://${{ secrets.S3_BUCKET_FRONTEND }}" \
-            --delete
+          set -euo pipefail
+          # Secrets copied into GitHub often carry a trailing space/newline.
+          BUCKET="$(printf '%s' "$S3_BUCKET" | tr -d '[:space:]')"
+          aws s3 sync frontend/dist "s3://$BUCKET" --delete
 
       - name: Invalidate CloudFront
+        env:
+          CLOUD_DISTRIBUTION_ID: ${{ secrets.CLOUD_DISTRIBUTION_ID }}
         run: |
+          set -euo pipefail
+          DISTRIBUTION_ID="$(printf '%s' "$CLOUD_DISTRIBUTION_ID" | tr -d '[:space:]')"
           aws cloudfront create-invalidation \
-            --distribution-id "${{ secrets.CLOUD_DISTRIBUTION_ID }}" \
+            --distribution-id "$DISTRIBUTION_ID" \
             --paths "/*"
